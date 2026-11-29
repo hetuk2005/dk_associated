@@ -5,8 +5,8 @@ import { fetchAdvocates, fetchPracticeAreas } from '../services/lawFirmService';
 import AdvocateCard from '../components/AdvocateCard';
 import './Pages.css';
 
-const CITIES = ['All', 'Lucknow', 'New Delhi', 'Mumbai', 'Bengaluru'];
-const COURTS = ['All', 'High Court', 'Civil Court', 'Collectorate', 'Central Bar', 'Lucknow Bar', 'Family Court', 'Consumer'];
+const CITIES = ['All', 'Lucknow', 'Pan-India'];
+const COURTS = ['All', 'High Court', 'Civil Court', 'Collectorate', 'Central Bar', 'Lucknow Bar', 'Family Court', 'Consumer', 'All-India'];
 
 export default function AdvocatesPage({ onOpenBooking, onSelectAdvocate }) {
   const [searchParams, setSearchParams] = useSearchParams();

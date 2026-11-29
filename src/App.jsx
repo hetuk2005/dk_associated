@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { MessageSquarePlus } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ConsultationModal from './components/ConsultationModal';
 import AdvocateModal from './components/AdvocateModal';
+import VisitorInquiryModal from './components/VisitorInquiryModal';
 import HomePage from './pages/HomePage';
 import AdvocatesPage from './pages/AdvocatesPage';
 import ServicesPage from './pages/ServicesPage';
@@ -21,6 +23,22 @@ function ScrollToTop() {
 export default function App() {
   const [bookingModal, setBookingModal] = useState({ open: false, prefill: {} });
   const [selectedAdvocate, setSelectedAdvocate] = useState(null);
+  const [visitorModalOpen, setVisitorModalOpen] = useState(false);
+
+  // Prompt every new visitor with Name, Mobile & Legal Information request on arrival
+  useEffect(() => {
+    try {
+      const seen = sessionStorage.getItem('dk_visitor_prompt_seen');
+      if (!seen) {
+        const timer = setTimeout(() => {
+          setVisitorModalOpen(true);
+        }, 650);
+        return () => clearTimeout(timer);
+      }
+    } catch {
+      setVisitorModalOpen(true);
+    }
+  }, []);
 
   const openBooking = (prefill = {}) => {
     setBookingModal({ open: true, prefill });
@@ -44,6 +62,7 @@ export default function App() {
                 <HomePage
                   onOpenBooking={openBooking}
                   onSelectAdvocate={setSelectedAdvocate}
+                  onOpenVisitorInquiry={() => setVisitorModalOpen(true)}
                 />
               }
             />
@@ -65,15 +84,35 @@ export default function App() {
               element={<LegalHubPage onOpenBooking={openBooking} />}
             />
             <Route path="/track-case" element={<TrackCasePage />} />
-            <Route path="*" element={<section className="section container">
-              <span className="eyebrow">404 · Page not found</span>
-              <h1>The page you requested could not be found.</h1>
-              <p>Explore our legal services or return to the home page.</p>
-              <Link className="btn btn-primary" to="/">Return home</Link>
-            </section>} />
+            <Route
+              path="*"
+              element={
+                <section className="section container">
+                  <span className="eyebrow">404 · Page not found</span>
+                  <h1>The page you requested could not be found.</h1>
+                  <p>Explore our legal services or return to the home page.</p>
+                  <Link className="btn btn-primary" to="/">Return home</Link>
+                </section>
+              }
+            />
           </Routes>
         </main>
         <Footer onOpenBooking={openBooking} />
+
+        <button
+          type="button"
+          className="floating-inquiry-btn"
+          onClick={() => setVisitorModalOpen(true)}
+          aria-label="Request Legal Information"
+        >
+          <MessageSquarePlus size={17} />
+          <span>Need Legal Help?</span>
+        </button>
+
+        <VisitorInquiryModal
+          isOpen={visitorModalOpen}
+          onClose={() => setVisitorModalOpen(false)}
+        />
 
         <ConsultationModal
           isOpen={bookingModal.open}

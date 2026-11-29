@@ -8,7 +8,7 @@ import {
   INITIAL_QUESTIONS,
 } from '../data/mockDatabase';
 
-const STORAGE_KEY = 'dk_associated_mock_db_v2';
+const STORAGE_KEY = 'dk_associated_mock_db_v3';
 
 function loadDb() {
   try {
@@ -16,7 +16,10 @@ function loadDb() {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (['practiceAreas', 'advocates', 'packages', 'questions', 'guides', 'cases', 'consultations']
-        .every((key) => Array.isArray(parsed?.[key]))) return parsed;
+        .every((key) => Array.isArray(parsed?.[key]))) {
+        if (!Array.isArray(parsed.inquiries)) parsed.inquiries = [];
+        return parsed;
+      }
     }
   } catch {
     // Fallback to initial seeded state if storage is unavailable
@@ -30,6 +33,7 @@ function loadDb() {
     guides: INITIAL_GUIDES,
     cases: INITIAL_CASES,
     consultations: [],
+    inquiries: [],
   };
 
   try {
@@ -72,14 +76,18 @@ export async function fetchAdvocates(filters = {}) {
     const db = loadDb();
     let list = [...db.advocates];
 
-    if (filters.city && filters.city !== 'All') {
+    if (filters.city && filters.city !== 'All' && filters.city !== 'Pan-India') {
       list = list.filter((a) => a.city.toLowerCase() === filters.city.toLowerCase());
     }
     if (filters.practiceArea && filters.practiceArea !== 'All') {
-      list = list.filter((a) =>
-        a.practiceAreas.some((p) =>
-          p.toLowerCase().includes(filters.practiceArea.toLowerCase())
-        )
+      list = list.filter(
+        (a) =>
+          a.practiceAreas.some((p) =>
+            p.toLowerCase().includes(filters.practiceArea.toLowerCase())
+          ) ||
+          (a.expertiseList || []).some((e) =>
+            e.toLowerCase().includes(filters.practiceArea.toLowerCase())
+          )
       );
     }
     if (filters.court && filters.court !== 'All') {
@@ -100,6 +108,7 @@ export async function fetchAdvocates(filters = {}) {
           a.city.toLowerCase().includes(q) ||
           a.designation.toLowerCase().includes(q) ||
           a.practiceAreas.some((p) => p.toLowerCase().includes(q)) ||
+          (a.expertiseList || []).some((e) => e.toLowerCase().includes(q)) ||
           a.courts.some((c) => c.toLowerCase().includes(q))
       );
     }
@@ -297,4 +306,36 @@ export async function fetchAllDemoCaseIds() {
       data: db.cases.slice(0, 4).map((c) => ({ caseId: c.caseId, title: c.title })),
     };
   });
+}
+
+export async function submitVisitorInquiry(payload) {
+  return request(
+    '/inquiries',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    },
+    () => {
+      const db = loadDb();
+      const inquiryId = `INQ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      const record = {
+        _id: `inq-${Date.now()}`,
+        inquiryId,
+        clientName: payload.clientName,
+        phone: payload.phone,
+        location: payload.location || 'Pan-India',
+        topic: payload.topic || 'General Legal Inquiry',
+        informationNeeded: payload.informationNeeded,
+        status: 'Callback Queued',
+        createdAt: new Date().toISOString(),
+      };
+      db.inquiries = [record, ...(db.inquiries || [])];
+      saveDb(db);
+      return {
+        success: true,
+        data: record,
+        message: 'Inquiry saved. Counsel will contact you shortly.',
+      };
+    }
+  );
 }

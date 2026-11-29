@@ -77,6 +77,19 @@ export default function AdvocateModal({ advocate, onClose, onBook }) {
             <p>{advocate.bio}</p>
           </div>
 
+          {advocate.expertiseList?.length > 0 && (
+            <div className="adv-detail-section">
+              <h4>Areas of Expertise & Pan-India Support</h4>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+                {advocate.expertiseList.map((exp) => (
+                  <span key={exp} className="badge badge-brass">
+                    {exp}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="grid-2" style={{ gap: 16 }}>
             <div className="adv-detail-section">
               <h4>

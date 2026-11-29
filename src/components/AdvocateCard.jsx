@@ -4,14 +4,17 @@ import {
   MapPin,
   Landmark,
   Star,
-  Languages,
   CalendarCheck,
   ArrowUpRight,
   Phone,
+  Globe2,
+  Briefcase,
 } from 'lucide-react';
 import './AdvocateCard.css';
 
 export default function AdvocateCard({ advocate, onViewProfile, onBook }) {
+  const expertiseItems = advocate.expertiseList || advocate.practiceAreas || [];
+
   return (
     <article className="card card-hover adv-card">
       <div className="adv-card-top">
@@ -50,12 +53,18 @@ export default function AdvocateCard({ advocate, onViewProfile, onBook }) {
         </div>
       </div>
 
-      <div className="adv-tags">
-        {advocate.practiceAreas.slice(0, 3).map((area) => (
-          <span key={area} className="badge">
-            {area}
-          </span>
-        ))}
+      <div className="adv-expertise-block">
+        <div className="adv-expertise-label">
+          <Briefcase size={12} />
+          <span>Core Expertise</span>
+        </div>
+        <div className="adv-tags">
+          {expertiseItems.map((exp) => (
+            <span key={exp} className="badge adv-exp-pill">
+              {exp}
+            </span>
+          ))}
+        </div>
       </div>
 
       <div className="adv-facts">
@@ -64,12 +73,12 @@ export default function AdvocateCard({ advocate, onViewProfile, onBook }) {
           <span>{advocate.city} • {advocate.experienceYears} yrs exp.</span>
         </div>
         <div>
-          <Landmark size={14} />
-          <span>{advocate.courts.join(', ')}</span>
+          <Globe2 size={14} />
+          <span className="adv-panindia">{advocate.coverage || 'All-India Legal Assistance'}</span>
         </div>
         <div>
-          <Languages size={14} />
-          <span>{advocate.languages.join(', ')}</span>
+          <Landmark size={14} />
+          <span>{advocate.courts.slice(0, 3).join(', ')}</span>
         </div>
         {advocate.phone && (
           <div>
