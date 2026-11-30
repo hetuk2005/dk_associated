@@ -45,6 +45,7 @@ export default function Footer({ onOpenBooking }) {
             <h4 className="footer-heading">Client Resources</h4>
             <ul className="footer-list">
               <li><Link to="/advocates">Find a Verified Advocate</Link></li>
+              <li><Link to="/book-consultation">Book Legal Consultation</Link></li>
               <li><Link to="/services">Fixed-Fee Legal Packages</Link></li>
               <li><Link to="/legal-hub">Free Legal Q&A Desk</Link></li>
               <li><Link to="/legal-hub">BNS & Bare Act Guides</Link></li>

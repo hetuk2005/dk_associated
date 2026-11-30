@@ -14,9 +14,7 @@ import {
   Landmark,
   CheckCircle2,
   Video,
-  Layers,
   MessageSquareText,
-  BookOpen,
   Quote,
   PhoneCall,
   MapPin,
@@ -25,13 +23,12 @@ import {
   Globe2,
   Send,
   BadgeCheck,
+  Lock,
 } from 'lucide-react';
 import {
   fetchAdvocates,
-  fetchLegalGuides,
   fetchLegalPackages,
   fetchPracticeAreas,
-  fetchQuestions,
   submitVisitorInquiry,
 } from '../services/lawFirmService';
 import { FIRM_CONTACT } from '../data/mockDatabase';
@@ -71,7 +68,7 @@ const FAQS = [
   },
   {
     q: 'How can I urgently reach Adv. Deepak Kumar Singh for bail or urgent court matters?',
-    a: 'For urgent bail, FIR quashing, remand defense, or Advocate Commissioner enquiries, call +91 70522 22205 (Adv. Deepak Kumar Singh) or +91 88583 28256, or submit your name & mobile number in the quick inquiry box.',
+    a: 'For urgent bail, FIR quashing, remand defense, or Advocate Commissioner enquiries, call +91 70522 22205 (Adv. Deepak Kumar Singh) or +91 88583 28256, or submit your name & mobile number in the quick inquiry bar above.',
   },
   {
     q: 'Do you handle High Court Lucknow writ petitions and Collectorate revenue cases?',
@@ -84,12 +81,7 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
   const [practiceAreas, setPracticeAreas] = useState([]);
   const [advocates, setAdvocates] = useState([]);
   const [packages, setPackages] = useState([]);
-  const [questions, setQuestions] = useState([]);
-  const [guides, setGuides] = useState([]);
   const [openFaq, setOpenFaq] = useState(0);
-
-  // Hero card tabs: 'inquiry' (ask name/mobile/info) or 'finder' (search advocates)
-  const [heroTab, setHeroTab] = useState('inquiry');
 
   const [quickInquiry, setQuickInquiry] = useState({
     clientName: '',
@@ -101,32 +93,31 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
 
   const [triagePractice, setTriagePractice] = useState('All');
   const [triageCourt, setTriageCourt] = useState('All');
-  const [triageSearch, setTriageSearch] = useState('');
 
   useEffect(() => {
     Promise.all([
       fetchPracticeAreas(),
       fetchAdvocates({}),
       fetchLegalPackages('All'),
-      fetchQuestions('All'),
-      fetchLegalGuides(''),
-    ]).then(([paRes, advRes, pkgRes, qRes, gRes]) => {
+    ]).then(([paRes, advRes, pkgRes]) => {
       setPracticeAreas(paRes.data || []);
       setAdvocates(advRes.data || []);
       setPackages((pkgRes.data || []).slice(0, 3));
-      setQuestions((qRes.data || []).slice(0, 3));
-      setGuides((gRes.data || []).slice(0, 3));
     });
   }, []);
 
   const handleQuickInquirySubmit = async (e) => {
     e.preventDefault();
     const cleanedPhone = quickInquiry.phone.replace(/[^\d+]/g, '');
-    if (!quickInquiry.clientName.trim() || cleanedPhone.length < 10 || !quickInquiry.informationNeeded.trim()) {
+    if (
+      !quickInquiry.clientName.trim() ||
+      cleanedPhone.length < 10 ||
+      !quickInquiry.informationNeeded.trim()
+    ) {
       setInquiryStatus({
         loading: false,
         done: null,
-        error: 'Please enter your name, valid 10-digit mobile number, and the legal help you need.',
+        error: 'Please enter your name, valid 10-digit mobile number, and what information you need.',
       });
       return;
     }
@@ -150,13 +141,12 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
     const params = new URLSearchParams();
     if (triagePractice !== 'All') params.set('practiceArea', triagePractice);
     if (triageCourt !== 'All') params.set('court', triageCourt);
-    if (triageSearch.trim()) params.set('search', triageSearch.trim());
     navigate(`/advocates?${params.toString()}`);
   };
 
   return (
     <div className="home-page">
-      {/* STYLISH EXECUTIVE HERO */}
+      {/* GRAND JUDICIAL HERO */}
       <section className="hero-section">
         <div className="hero-pattern-overlay" aria-hidden="true" />
         <div className="container" style={{ position: 'relative', zIndex: 2 }}>
@@ -164,247 +154,88 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
             <div className="hero-content">
               <div className="hero-kicker">
                 <ShieldCheck size={15} />
-                <span>High Court Lucknow (F-325) • Central Bar • All-India Counsel</span>
+                <span>High Court Lucknow (F-325) • Central Bar • Lucknow Bar Association</span>
               </div>
+
               <h1 className="hero-title">
-                Justice, Counsel &amp; Precision — <em>Across India.</em>
+                Standing for Justice at High Court Lucknow <em>&amp; Across India.</em>
               </h1>
+
               <p className="hero-subtitle">
-                Led by <strong>Adv. Deepak Kumar Singh</strong> (Advocate Commissioner, Central Bar
+                <strong>DK Associated</strong> is led by{' '}
+                <strong>Adv. Deepak Kumar Singh</strong> (Advocate Commissioner, Central Bar
                 Lucknow) and <strong>Adv. Dileep Singh</strong> (Vice President, Lucknow Bar
-                Association), <strong>DK Associated</strong> delivers authoritative representation in
-                High Court Lucknow, Civil &amp; Collectorate Courts, and All-India legal advisory
-                wherever you need help.
+                Association). Our seven-advocate panel delivers principled advocacy across High Court
+                Lucknow, Civil &amp; Collectorate Courts, and All-India legal representation.
               </p>
 
               <div className="hero-trust-chips">
-                <span><Globe2 size={14} /> Pan-India Legal Support</span>
-                <span><Landmark size={14} /> High Court &amp; Bar Leadership</span>
-                <span><ShieldCheck size={14} /> 100% Confidential Counsel</span>
+                <span>
+                  <Globe2 size={14} /> All-India Legal Assistance
+                </span>
+                <span>
+                  <Landmark size={14} /> 3 Lucknow Court Chambers
+                </span>
+                <span>
+                  <ShieldCheck size={14} /> 100% Confidential Counsel
+                </span>
               </div>
 
               <div className="hero-cta-row">
                 <button
                   type="button"
                   className="btn btn-brass"
-                  onClick={onOpenVisitorInquiry}
-                >
-                  <MessageSquareText size={17} />
-                  Ask Legal Question / Callback
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-outline-light"
                   onClick={() => onOpenBooking()}
                 >
                   <Video size={17} />
-                  Book Consultation
+                  Book Legal Consultation
                 </button>
                 <a href="tel:+917052222205" className="btn btn-outline-light">
                   <PhoneCall size={16} />
-                  +91 70522 22205
+                  Call +91 70522 22205
                 </a>
+                <button
+                  type="button"
+                  className="btn btn-outline-light"
+                  onClick={onOpenVisitorInquiry}
+                >
+                  <MessageSquareText size={16} />
+                  Ask Legal Query
+                </button>
               </div>
             </div>
 
-            {/* EXECUTIVE COUNSEL SPOTLIGHT + CLIENT INQUIRY CARD */}
-            <div className="hero-card-panel">
-              <div className="hero-counsel-banner">
-                <div className="hero-counsel-photo-wrap">
-                  <img
-                    src="/images/advocates/deepak-kumar-singh.jpg"
-                    alt="Adv. Deepak Kumar Singh — High Court Lucknow"
-                    className="hero-counsel-photo"
-                  />
+            {/* EXECUTIVE PORTRAIT SHOWCASE OF ADV. DEEPAK KUMAR SINGH */}
+            <div className="hero-portrait-showcase">
+              <div className="portrait-frame-outer">
+                <img
+                  src="/images/advocates/deepak-kumar-singh.jpg"
+                  alt="Adv. Deepak Kumar Singh — Advocate Commissioner, Central Bar Lucknow"
+                  className="hero-main-portrait"
+                />
+                <div className="portrait-overlay-card">
+                  <div className="portrait-badge">
+                    <BadgeCheck size={14} /> Advocate Commissioner • Central Bar Lucknow
+                  </div>
+                  <h2>Adv. Deepak Kumar Singh</h2>
+                  <p>Chamber F-325, High Court Lucknow &amp; Civil Court Near Lockup</p>
+                  <div className="portrait-actions">
+                    <a href="tel:+917052222205" className="portrait-phone-pill">
+                      <PhoneCall size={13} /> +91 70522 22205
+                    </a>
+                    <a href="tel:+918858328256" className="portrait-phone-pill secondary">
+                      +91 88583 28256
+                    </a>
+                  </div>
                 </div>
-                <div className="hero-counsel-info">
-                  <div className="hero-counsel-badge">
-                    <BadgeCheck size={13} /> Advocate Commissioner • Central Bar Lucknow
-                  </div>
-                  <h3>Adv. Deepak Kumar Singh</h3>
-                  <p>Chamber F-325, High Court Lucknow • Pan-India Counsel</p>
-                  <a href="tel:+917052222205" className="hero-counsel-call">
-                    <PhoneCall size={12} /> +91 70522 22205
-                  </a>
-                </div>
-              </div>
-
-              <div className="hero-card-tabs" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={heroTab === 'inquiry'}
-                  className={`hero-tab-btn ${heroTab === 'inquiry' ? 'active' : ''}`}
-                  onClick={() => setHeroTab('inquiry')}
-                >
-                  Get Legal Help Now
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={heroTab === 'finder'}
-                  className={`hero-tab-btn ${heroTab === 'finder' ? 'active' : ''}`}
-                  onClick={() => setHeroTab('finder')}
-                >
-                  Find Advocate by Court
-                </button>
-              </div>
-
-              {heroTab === 'inquiry' ? (
-                inquiryStatus.done ? (
-                  <div className="hero-inquiry-success">
-                    <CheckCircle2 size={32} color="var(--color-emerald-700)" />
-                    <h4>Thank You, {inquiryStatus.done.clientName}!</h4>
-                    <p>
-                      Reference <strong className="mono">{inquiryStatus.done.inquiryId}</strong>{' '}
-                      logged. Our advocate team will call <strong>{inquiryStatus.done.phone}</strong>{' '}
-                      shortly.
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      onClick={() => setInquiryStatus({ loading: false, done: null, error: '' })}
-                    >
-                      Submit Another Inquiry
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleQuickInquirySubmit} className="triage-form">
-                    {inquiryStatus.error && (
-                      <div className="form-error" style={{ padding: '8px 10px', fontSize: '0.8rem' }}>
-                        {inquiryStatus.error}
-                      </div>
-                    )}
-                    <div className="grid-2" style={{ gap: 10 }}>
-                      <div className="form-group">
-                        <label className="form-label">Your Name *</label>
-                        <input
-                          type="text"
-                          className="form-control"
-                          placeholder="Full Name"
-                          value={quickInquiry.clientName}
-                          onChange={(e) =>
-                            setQuickInquiry((p) => ({ ...p, clientName: e.target.value }))
-                          }
-                          required
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label className="form-label">Mobile Number *</label>
-                        <input
-                          type="tel"
-                          className="form-control"
-                          placeholder="+91 98XXXXXXXX"
-                          value={quickInquiry.phone}
-                          onChange={(e) =>
-                            setQuickInquiry((p) => ({ ...p, phone: e.target.value }))
-                          }
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="form-group">
-                      <label className="form-label">City / State (All Over India)</label>
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder="e.g., Lucknow, Delhi, Mumbai, Varanasi..."
-                        value={quickInquiry.location}
-                        onChange={(e) =>
-                          setQuickInquiry((p) => ({ ...p, location: e.target.value }))
-                        }
-                      />
-                    </div>
-
-                    <div className="form-group">
-                      <label className="form-label">What Information / Legal Help Do You Want? *</label>
-                      <textarea
-                        rows={2}
-                        className="form-control"
-                        placeholder="Describe your case, bail, property, family, or notice query..."
-                        value={quickInquiry.informationNeeded}
-                        onChange={(e) =>
-                          setQuickInquiry((p) => ({ ...p, informationNeeded: e.target.value }))
-                        }
-                        required
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="btn btn-primary"
-                      style={{ width: '100%' }}
-                      disabled={inquiryStatus.loading}
-                    >
-                      <Send size={15} />
-                      {inquiryStatus.loading ? 'Submitting...' : 'Submit & Get Counsel Callback'}
-                    </button>
-                  </form>
-                )
-              ) : (
-                <form onSubmit={handleTriageSubmit} className="triage-form">
-                  <div className="form-group">
-                    <label className="form-label">Legal Matter / Practice Area</label>
-                    <select
-                      className="form-control"
-                      value={triagePractice}
-                      onChange={(e) => setTriagePractice(e.target.value)}
-                    >
-                      <option value="All">All Practice Areas</option>
-                      {practiceAreas.map((pa) => (
-                        <option key={pa._id} value={pa.title}>
-                          {pa.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label className="form-label">Court / Pan-India Forum</label>
-                    <select
-                      className="form-control"
-                      value={triageCourt}
-                      onChange={(e) => setTriageCourt(e.target.value)}
-                    >
-                      <option value="All">All India &amp; Lucknow Courts</option>
-                      <option value="High Court">High Court, Lucknow Bench (F-325)</option>
-                      <option value="Collectorate">Collectorate Compound (Lucknow Bar)</option>
-                      <option value="Civil Court">Civil Court Near Lockup (Central Bar)</option>
-                      <option value="Family Court">Family Court, Lucknow</option>
-                      <option value="All-India">All-India Legal Assistance</option>
-                    </select>
-                  </div>
-
-                  <div className="form-group">
-                    <label className="form-label">Keyword or Advocate Name</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="e.g., Bail, Sec 138, Mutation, Khushbu..."
-                      value={triageSearch}
-                      onChange={(e) => setTriageSearch(e.target.value)}
-                    />
-                  </div>
-
-                  <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                    <Search size={16} />
-                    Search Advocates &amp; Expertise
-                  </button>
-                </form>
-              )}
-
-              <div className="triage-foot">
-                <span>2nd Helpline: <a href="tel:+918858328256">+91 88583 28256</a></span>
-                <Link to="/track-case">Track Existing Case →</Link>
               </div>
             </div>
           </div>
 
           <div className="hero-stats-bar">
             <div className="stat-item">
-              <strong>6 Advocates</strong>
-              <span>Specialized Chambers Team</span>
+              <strong>7 Advocates</strong>
+              <span>High Court &amp; Bar Leadership Panel</span>
             </div>
             <div className="stat-item">
               <strong>3 Chambers</strong>
@@ -412,11 +243,210 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
             </div>
             <div className="stat-item">
               <strong>All India</strong>
-              <span>Pan-India Legal Assistance &amp; Video Counsel</span>
+              <span>Legal Help Wherever You Need Counsel</span>
             </div>
             <div className="stat-item">
               <strong>5,900+</strong>
-              <span>Writs, Trials, Bail &amp; Property Matters</span>
+              <span>Writs, Bail, Property &amp; Trial Matters</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FLOATING LUXURY CLIENT INQUIRY RIBBON (NAME, MOBILE, INFORMATION WANTED) */}
+      <section className="quick-intake-section">
+        <div className="container">
+          <div className="card quick-intake-card">
+            <div className="quick-intake-head">
+              <div>
+                <span className="eyebrow" style={{ marginBottom: 4 }}>
+                  <Lock size={12} /> Direct Counsel Callback Desk
+                </span>
+                <h2>Tell Us What Legal Information You Need</h2>
+              </div>
+              <p>
+                Share your name, mobile number, and query — our advocate team assists clients in
+                Lucknow and all across India.
+              </p>
+            </div>
+
+            {inquiryStatus.done ? (
+              <div className="quick-intake-success">
+                <CheckCircle2 size={28} color="var(--color-emerald-700)" />
+                <div>
+                  <strong>
+                    Thank you, {inquiryStatus.done.clientName}! Inquiry{' '}
+                    <span className="mono">{inquiryStatus.done.inquiryId}</span> received.
+                  </strong>
+                  <span>
+                    Our counsel will call you shortly on {inquiryStatus.done.phone}. Urgent? Call{' '}
+                    <a href="tel:+917052222205">+91 70522 22205</a>.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => setInquiryStatus({ loading: false, done: null, error: '' })}
+                >
+                  New Inquiry
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleQuickInquirySubmit} className="quick-intake-form">
+                {inquiryStatus.error && (
+                  <div className="form-error" style={{ gridColumn: '1 / -1' }}>
+                    {inquiryStatus.error}
+                  </div>
+                )}
+                <div className="form-group">
+                  <label className="form-label">Your Name *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Full Name"
+                    value={quickInquiry.clientName}
+                    onChange={(e) =>
+                      setQuickInquiry((p) => ({ ...p, clientName: e.target.value }))
+                    }
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Mobile Number *</label>
+                  <input
+                    type="tel"
+                    className="form-control"
+                    placeholder="+91 98XXXXXXXX"
+                    value={quickInquiry.phone}
+                    onChange={(e) =>
+                      setQuickInquiry((p) => ({ ...p, phone: e.target.value }))
+                    }
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">City / State (India)</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Lucknow, Delhi, Mumbai..."
+                    value={quickInquiry.location}
+                    onChange={(e) =>
+                      setQuickInquiry((p) => ({ ...p, location: e.target.value }))
+                    }
+                  />
+                </div>
+                <div className="form-group quick-intake-query">
+                  <label className="form-label">What Information / Legal Help Do You Want? *</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="e.g., Bail guidance, High Court writ, property mutation, divorce..."
+                    value={quickInquiry.informationNeeded}
+                    onChange={(e) =>
+                      setQuickInquiry((p) => ({ ...p, informationNeeded: e.target.value }))
+                    }
+                    required
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="btn btn-brass quick-intake-submit"
+                  disabled={inquiryStatus.loading}
+                >
+                  <Send size={15} />
+                  {inquiryStatus.loading ? 'Sending...' : 'Get Callback'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* FOUNDER'S LEADERSHIP & CREDENTIAL GALLERY (USES BOTH FEATURED DEEPAK SINGH IMAGES) */}
+      <section className="section founder-section">
+        <div className="container">
+          <div className="founder-grid">
+            <div className="founder-copy">
+              <span className="eyebrow">Founder &amp; Central Bar Leadership</span>
+              <h2 className="section-title">
+                Adv. Deepak Kumar Singh &amp; Central Bar Chambers, Lucknow
+              </h2>
+              <p className="founder-lead">
+                Serving as <strong>Advocate Commissioner, Central Bar Association, Lucknow</strong>{' '}
+                and practicing before the <strong>High Court, Lucknow Bench (Chamber F-325)</strong>{' '}
+                and <strong>Civil Court Lucknow</strong>, Adv. Deepak Kumar Singh leads DK Associated
+                with unwavering dedication to advocate dignity, swift legal relief, and client
+                transparency.
+              </p>
+
+              <div className="founder-highlights">
+                <div className="fh-item">
+                  <CheckCircle2 size={18} />
+                  <div>
+                    <strong>High Court &amp; Criminal Bail Specialist</strong>
+                    <span>
+                      Urgent anticipatory/regular bail, Sec. 528 BNSS FIR quashing, and Article 226
+                      writ petitions.
+                    </span>
+                  </div>
+                </div>
+                <div className="fh-item">
+                  <CheckCircle2 size={18} />
+                  <div>
+                    <strong>Advocate Commissioner &amp; Civil Disputes</strong>
+                    <span>
+                      Court-appointed inspections, property injunctions, and Collectorate title
+                      representation.
+                    </span>
+                  </div>
+                </div>
+                <div className="fh-item">
+                  <CheckCircle2 size={18} />
+                  <div>
+                    <strong>All-India Client Assistance</strong>
+                    <span>
+                      Supporting clients across Uttar Pradesh and all Indian states via phone, video
+                      consult, and court coordination.
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="founder-cta-row">
+                <a href="tel:+917052222205" className="btn btn-primary">
+                  <PhoneCall size={16} /> Call Deepak Singh: +91 70522 22205
+                </a>
+                <Link to="/book-consultation" className="btn btn-outline">
+                  Schedule Appointment <ArrowRight size={15} />
+                </Link>
+              </div>
+            </div>
+
+            <div className="founder-gallery">
+              <div className="gallery-card gallery-portrait-card">
+                <img
+                  src="/images/advocates/deepak-kumar-singh-alt.jpg"
+                  alt="Adv. Deepak Kumar Singh in Advocate Robes"
+                  className="gallery-img-portrait"
+                />
+                <div className="gallery-caption">
+                  <strong>Adv. Deepak Kumar Singh</strong>
+                  <span>High Court &amp; Civil Court Advocate, Lucknow</span>
+                </div>
+              </div>
+
+              <div className="gallery-card gallery-banner-card">
+                <img
+                  src="/images/advocates/deepak-kumar-singh-banner.jpg"
+                  alt="Adv. Deepak Kumar Singh — Central Bar Association, Lucknow"
+                  className="gallery-img-banner"
+                />
+                <div className="gallery-caption">
+                  <strong>Central Bar Association, Lucknow</strong>
+                  <span>Advocate Welfare &amp; Leadership • +91 70522 22205</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -426,7 +456,7 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
       <section className="pan-india-strip">
         <div className="container pan-india-inner">
           <div className="pan-india-title">
-            <Globe2 size={20} color="var(--color-brass-500)" />
+            <Globe2 size={22} color="var(--color-brass-600)" />
             <div>
               <strong>All-India Legal Help — Wherever You Need Counsel</strong>
               <span>
@@ -444,21 +474,48 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
         </div>
       </section>
 
-      {/* OUR TEAM & LEADERSHIP — ALL 6 ADVOCATES WITH FULL EXPERTISE */}
+      {/* OUR TEAM OF 7 ADVOCATES WITH FULL EXPERTISE */}
       <section className="section">
         <div className="container">
           <div className="section-header">
             <div>
               <span className="eyebrow">DK Associated Legal Panel</span>
-              <h2 className="section-title">Advocates, Designations &amp; Core Expertise</h2>
+              <h2 className="section-title">Our Advocates, Designations &amp; Core Expertise</h2>
               <p className="section-subtitle">
-                Every advocate at DK Associated brings specialized courtroom mastery across Lucknow
-                courts and Pan-India legal representation.
+                Every advocate at DK Associated brings specialized courtroom experience across
+                Lucknow courts and All-India legal advisory.
               </p>
             </div>
-            <Link to="/advocates" className="btn btn-outline">
-              Filter by Expertise <ArrowRight size={16} />
-            </Link>
+            <form onSubmit={handleTriageSubmit} className="inline-finder-bar">
+              <select
+                className="form-control"
+                value={triagePractice}
+                onChange={(e) => setTriagePractice(e.target.value)}
+                aria-label="Filter by practice area"
+              >
+                <option value="All">All Practice Areas</option>
+                {practiceAreas.map((pa) => (
+                  <option key={pa._id} value={pa.title}>
+                    {pa.title}
+                  </option>
+                ))}
+              </select>
+              <select
+                className="form-control"
+                value={triageCourt}
+                onChange={(e) => setTriageCourt(e.target.value)}
+                aria-label="Filter by court"
+              >
+                <option value="All">All Courts</option>
+                <option value="High Court">High Court Lucknow</option>
+                <option value="Collectorate">Collectorate Compound</option>
+                <option value="Civil Court">Civil Court Lucknow</option>
+                <option value="All-India">All-India Desk</option>
+              </select>
+              <button type="submit" className="btn btn-primary btn-sm">
+                <Search size={15} /> Filter
+              </button>
+            </form>
           </div>
 
           <div className="grid-3">
@@ -532,7 +589,7 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
               <span className="eyebrow">Specialized Practice Pillars</span>
               <h2 className="section-title">Legal Services Across Courts &amp; Tribunals</h2>
               <p className="section-subtitle">
-                Dedicated legal counsel across criminal bail, High Court writs, Collectorate revenue
+                Dedicated counsel across criminal bail, High Court writs, Collectorate revenue
                 matters, family law, and commercial recovery across India.
               </p>
             </div>
@@ -562,120 +619,6 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
                 </Link>
               );
             })}
-          </div>
-        </div>
-      </section>
-
-      {/* STAGE-WISE TRANSPARENCY & LIVE CASE TRACKER */}
-      <section className="section section-muted">
-        <div className="container">
-          <div className="transparency-grid">
-            <div>
-              <span className="eyebrow">Predictable Case Governance</span>
-              <h2 className="section-title">
-                Stage-Wise Retainers &amp; Live Milestone Tracking
-              </h2>
-              <p className="section-subtitle" style={{ marginBottom: 24 }}>
-                Every litigation or advisory mandate at DK Associated is structured into clear
-                milestones you can track online 24×7 from anywhere in India.
-              </p>
-
-              <div className="pillar-list">
-                <div className="pillar-item">
-                  <div className="pillar-num">01</div>
-                  <div>
-                    <h4>Instant Intake &amp; Conflict Check</h4>
-                    <p>
-                      Share your name, mobile, and query online, call +91 70522 22205 / +91 88583
-                      28256, or visit any of our three Lucknow chambers.
-                    </p>
-                  </div>
-                </div>
-                <div className="pillar-item">
-                  <div className="pillar-num">02</div>
-                  <div>
-                    <h4>Stage-Wise Milestone Fee Proposal</h4>
-                    <p>
-                      Clear stage-wise retainers from Notice &amp; Drafting to Filing and Final
-                      Arguments—backed by written engagement terms.
-                    </p>
-                  </div>
-                </div>
-                <div className="pillar-item">
-                  <div className="pillar-num">03</div>
-                  <div>
-                    <h4>Digital Case Tracker &amp; Hearing Alerts</h4>
-                    <p>
-                      Monitor court dates, uploaded filings, and partner notes in real time using
-                      your Case Reference ID.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ marginTop: 24, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-                <Link to="/track-case" className="btn btn-primary">
-                  Try Live Case Tracker <ArrowRight size={16} />
-                </Link>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => onOpenBooking()}
-                >
-                  Schedule Strategy Call
-                </button>
-              </div>
-            </div>
-
-            <div className="card tracker-preview-card">
-              <div className="tracker-preview-head">
-                <div>
-                  <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--color-brass-700)' }}>
-                    LIVE PORTAL PREVIEW • CASE #DK-2026-8412
-                  </span>
-                  <h3 style={{ margin: '4px 0 0', fontSize: '1.35rem' }}>
-                    Sec. 138 NI Act Recovery — Milestone Progress
-                  </h3>
-                </div>
-                <span className="badge badge-verified">Active Hearing Stage</span>
-              </div>
-
-              <div className="preview-milestones">
-                <div className="pm-item done">
-                  <CheckCircle2 size={18} />
-                  <div>
-                    <strong>Stage 1: Dishonoured Cheque &amp; Memo Audit</strong>
-                    <span>Completed • Oct 04, 2026</span>
-                  </div>
-                </div>
-                <div className="pm-item done">
-                  <CheckCircle2 size={18} />
-                  <div>
-                    <strong>Stage 2: Statutory Demand Notice Dispatched</strong>
-                    <span>Completed • Oct 09, 2026</span>
-                  </div>
-                </div>
-                <div className="pm-item current">
-                  <Layers size={18} />
-                  <div>
-                    <strong>Stage 3: Magistrate Complaint &amp; Summons Issued</strong>
-                    <span>Next Hearing: Dec 09, 2026 • Civil Court Lucknow</span>
-                  </div>
-                </div>
-                <div className="pm-item pending">
-                  <div className="pm-dot" />
-                  <div>
-                    <strong>Stage 4: Sec. 143A Interim Relief &amp; Settlement</strong>
-                    <span>Upcoming Milestone</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="tracker-preview-foot">
-                <span>Assigned: Adv. Deepak Kumar Singh</span>
-                <Link to="/track-case?id=DK-2026-8412">Open Full Case View →</Link>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -728,62 +671,6 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Q&A + LAW GUIDES PREVIEW */}
-      <section className="section">
-        <div className="container">
-          <div className="grid-2" style={{ gap: 32 }}>
-            <div>
-              <div className="eyebrow">
-                <MessageSquareText size={14} /> Free Legal Advice Desk
-              </div>
-              <h2 className="section-title" style={{ fontSize: '2rem', marginBottom: 16 }}>
-                Recent Citizen Queries Answered
-              </h2>
-              <div className="qa-preview-list">
-                {questions.map((q) => (
-                  <div key={q._id} className="card qa-preview-item">
-                    <div className="qa-meta">
-                      <span className="badge">{q.category}</span>
-                      <span>{q.city}</span>
-                    </div>
-                    <h4>{q.title}</h4>
-                    <p>{q.answer}</p>
-                    <div className="qa-by">Answered by {q.answeredBy}</div>
-                  </div>
-                ))}
-              </div>
-              <Link to="/legal-hub" className="btn btn-outline" style={{ marginTop: 16 }}>
-                Ask a Free Legal Question <ArrowRight size={15} />
-              </Link>
-            </div>
-
-            <div>
-              <div className="eyebrow">
-                <BookOpen size={14} /> Bare Acts &amp; Legal Library
-              </div>
-              <h2 className="section-title" style={{ fontSize: '2rem', marginBottom: 16 }}>
-                Practical Indian Law Guides
-              </h2>
-              <div className="qa-preview-list">
-                {guides.map((g) => (
-                  <Link key={g._id} to="/legal-hub?tab=guides" className="card card-hover guide-preview-item">
-                    <div className="qa-meta">
-                      <span className="mono badge badge-brass">{g.statuteTag}</span>
-                      <span>{g.readTime}</span>
-                    </div>
-                    <h4>{g.title}</h4>
-                    <p>{g.summary}</p>
-                  </Link>
-                ))}
-              </div>
-              <Link to="/legal-hub?tab=guides" className="btn btn-primary" style={{ marginTop: 16 }}>
-                Browse Full Law Library <ArrowRight size={15} />
-              </Link>
-            </div>
           </div>
         </div>
       </section>

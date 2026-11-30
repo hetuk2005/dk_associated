@@ -8,7 +8,7 @@ import {
   INITIAL_QUESTIONS,
 } from '../data/mockDatabase';
 
-const STORAGE_KEY = 'dk_associated_mock_db_v3';
+const STORAGE_KEY = 'dk_associated_mock_db_v4';
 
 function loadDb() {
   try {

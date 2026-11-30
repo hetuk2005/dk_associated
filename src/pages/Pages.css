@@ -324,3 +324,34 @@
 
 .sort-control { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .sort-control .form-control { max-width: 100%; }
+
+/* Book Consultation Standalone Page */
+.consult-page-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.consult-page-card {
+  padding: 28px;
+}
+
+.consult-page-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+@media (max-width: 960px) {
+  .consult-page-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .consult-page-card {
+    padding: 18px 16px;
+  }
+}

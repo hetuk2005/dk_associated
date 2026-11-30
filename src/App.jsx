@@ -11,6 +11,7 @@ import AdvocatesPage from './pages/AdvocatesPage';
 import ServicesPage from './pages/ServicesPage';
 import LegalHubPage from './pages/LegalHubPage';
 import TrackCasePage from './pages/TrackCasePage';
+import BookConsultationPage from './pages/BookConsultationPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -84,6 +85,7 @@ export default function App() {
               element={<LegalHubPage onOpenBooking={openBooking} />}
             />
             <Route path="/track-case" element={<TrackCasePage />} />
+            <Route path="/book-consultation" element={<BookConsultationPage />} />
             <Route
               path="*"
               element={
