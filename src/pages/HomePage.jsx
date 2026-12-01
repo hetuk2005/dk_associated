@@ -165,7 +165,7 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
                 <strong>DK Associated</strong> is led by{' '}
                 <strong>Adv. Deepak Kumar Singh</strong> (Advocate Commissioner, Central Bar
                 Lucknow) and <strong>Adv. Dileep Singh</strong> (Vice President, Lucknow Bar
-                Association). Our seven-advocate panel delivers principled advocacy across High Court
+                Association). Our eight-advocate panel delivers principled advocacy across High Court
                 Lucknow, Civil &amp; Collectorate Courts, and All-India legal representation.
               </p>
 
@@ -234,7 +234,7 @@ export default function HomePage({ onOpenBooking, onSelectAdvocate, onOpenVisito
 
           <div className="hero-stats-bar">
             <div className="stat-item">
-              <strong>7 Advocates</strong>
+              <strong>8 Advocates</strong>
               <span>High Court &amp; Bar Leadership Panel</span>
             </div>
             <div className="stat-item">
