@@ -1,4 +1,5 @@
 import { request } from './apiClient';
+import { buildGroundedFallbackReply } from '../../shared/legalKnowledgeEngine';
 import {
   INITIAL_ADVOCATES,
   INITIAL_CASES,
@@ -338,4 +339,38 @@ export async function submitVisitorInquiry(payload) {
       };
     }
   );
+}
+
+export async function sendAssistantMessage({ message, history = [], userMeta = null }) {
+  const apiBase = import.meta.env.VITE_API_BASE_URL || '/api';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 14000);
+
+  try {
+    const response = await fetch(`${apiBase}/assistant/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({ message, history, userMeta }),
+    });
+
+    const payload = await response.json().catch(() => null);
+    if (response.ok && payload?.success && payload?.data) {
+      return payload;
+    }
+  } catch {
+    // Graceful fallback when running static frontend without Express server
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  const db = loadDb();
+  const local = buildGroundedFallbackReply(message, db.advocates);
+  return {
+    success: true,
+    data: {
+      ...local,
+      engine: 'dk-legal-engine-local',
+    },
+  };
 }

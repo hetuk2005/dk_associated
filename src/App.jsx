@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
-import { MessageSquarePlus } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ConsultationModal from './components/ConsultationModal';
 import AdvocateModal from './components/AdvocateModal';
 import VisitorInquiryModal from './components/VisitorInquiryModal';
+import LegalAssistantBot from './components/LegalAssistantBot';
 import HomePage from './pages/HomePage';
 import AdvocatesPage from './pages/AdvocatesPage';
 import ServicesPage from './pages/ServicesPage';
@@ -101,15 +101,7 @@ export default function App() {
         </main>
         <Footer onOpenBooking={openBooking} />
 
-        <button
-          type="button"
-          className="floating-inquiry-btn"
-          onClick={() => setVisitorModalOpen(true)}
-          aria-label="Request Legal Information"
-        >
-          <MessageSquarePlus size={17} />
-          <span>Need Legal Help?</span>
-        </button>
+        <LegalAssistantBot onBookAdvocate={(adv) => openBooking({ advocate: adv })} />
 
         <VisitorInquiryModal
           isOpen={visitorModalOpen}
