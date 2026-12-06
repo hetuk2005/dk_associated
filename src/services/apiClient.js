@@ -1,3 +1,4 @@
+import { beginLoading } from './loadingStore';
 /**
  * MERN-Compatible API Client
  * ------------------------------------------------------------
@@ -8,8 +9,8 @@
  */
 
 const API_CONFIG = {
-  baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
-  useMock: import.meta.env.VITE_USE_MOCK !== 'false',
+  baseUrl: import.meta.env.VITE_API_BASE_URL || '/api',
+  useMock: import.meta.env.VITE_USE_MOCK === 'true',
 };
 
 export function getApiConfig() {
@@ -17,23 +18,34 @@ export function getApiConfig() {
 }
 
 export async function request(endpoint, options = {}, mockHandler = null) {
+  const finish = beginLoading();
+  try { return await performRequest(endpoint, options, mockHandler); }
+  finally { finish(); }
+}
+
+async function performRequest(endpoint, options = {}, mockHandler = null) {
   if (API_CONFIG.useMock && typeof mockHandler === 'function') {
     // Simulate realistic network latency for authentic loading states
     await new Promise((resolve) => setTimeout(resolve, 160));
     return mockHandler();
   }
 
-  const token = localStorage.getItem('dk_associated_auth_token');
+  let token;
+  try { token = localStorage.getItem('dk_associated_auth_token'); } catch { /* Storage is optional. */ }
   const headers = {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   };
 
-  const response = await fetch(`${API_CONFIG.baseUrl}${endpoint}`, {
+  let response;
+  try { response = await fetch(`${API_CONFIG.baseUrl}${endpoint}`, {
     ...options,
     headers,
-  });
+    signal: options.signal || AbortSignal.timeout(20000),
+  }); } catch {
+    throw new Error('Unable to reach the chambers desk. Please try again or call +91 70522 22205.');
+  }
 
   const payload = await response.json().catch(() => ({
     success: false,

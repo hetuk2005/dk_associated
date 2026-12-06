@@ -1,3 +1,4 @@
+import { SkeletonList } from '../components/LoadingUI';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, RotateCcw } from 'lucide-react';
@@ -13,6 +14,8 @@ export default function AdvocatesPage({ onOpenBooking, onSelectAdvocate }) {
   const [practiceAreas, setPracticeAreas] = useState([]);
   const [advocates, setAdvocates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
 
   const [filters, setFilters] = useState({
     search: searchParams.get('search') || '',
@@ -23,22 +26,23 @@ export default function AdvocatesPage({ onOpenBooking, onSelectAdvocate }) {
   });
 
   useEffect(() => {
-    fetchPracticeAreas().then((res) => setPracticeAreas(res.data || []));
+    fetchPracticeAreas().then((res) => setPracticeAreas(res.data || [])).catch(() => {});
   }, []);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setError('');
     fetchAdvocates(filters).then((res) => {
       if (active) {
         setAdvocates(res.data || []);
         setLoading(false);
       }
-    });
+    }).catch((err) => { if (active) { setError(err.message); setLoading(false); } });
     return () => {
       active = false;
     };
-  }, [filters]);
+  }, [filters, attempt]);
 
   const updateFilter = (key, value) => {
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -172,10 +176,8 @@ export default function AdvocatesPage({ onOpenBooking, onSelectAdvocate }) {
           </div>
 
           {loading ? (
-            <div className="card" style={{ padding: 40, textAlign: 'center' }}>
-              Loading verified advocates directory...
-            </div>
-          ) : advocates.length === 0 ? (
+            <SkeletonList count={6} label="Loading advocate profiles" />
+          ) : error ? <div role="alert"><p>{error}</p><button className="btn btn-outline" onClick={() => setAttempt(value => value + 1)}>Try again</button></div> : advocates.length === 0 ? (
             <div className="card" style={{ padding: 48, textAlign: 'center' }}>
               <h3 style={{ marginTop: 0 }}>No Advocates Matched Your Filter</h3>
               <p style={{ color: 'var(--color-slate-600)' }}>

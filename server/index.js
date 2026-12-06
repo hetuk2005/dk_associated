@@ -1,14 +1,21 @@
-import 'dotenv/config';
+import './config.js';
+import { fileURLToPath } from 'node:url';
+import fs from 'node:fs';
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { readStore, writeStore } from './data/store.js';
 import { generateAssistantResponse } from './services/legalAssistantEngine.js';
 
+import { intakeRouter } from './routes/intake.js';
+import { flushEmailOutbox } from './services/emailNotifications.js';
+
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
 
 app.use(cors());
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '64kb' }));
+app.use('/api', intakeRouter);
 
 // Health Check
 app.get('/api/health', (_req, res) => {
@@ -200,55 +207,6 @@ app.get('/api/guides', (req, res) => {
   res.json({ success: true, data: list });
 });
 
-// Consultation Bookings
-app.post('/api/consultations', (req, res) => {
-  const payload = req.body || {};
-  if (!String(payload.clientName || '').trim() || !String(payload.phone || '').trim()) {
-    return res.status(400).json({ success: false, message: 'Name and phone number are required.' });
-  }
-  const store = readStore();
-  const referenceId = `CONS-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-  const record = {
-    _id: `cons-${Date.now()}`,
-    referenceId,
-    ...payload,
-    status: 'Confirmed',
-    createdAt: new Date().toISOString(),
-  };
-  store.consultations = [record, ...store.consultations];
-  writeStore(store);
-  res.status(201).json({ success: true, data: record, message: 'Consultation slot confirmed.' });
-});
-
-// Visitor Inquiries (Name + Mobile + Legal Info Wanted)
-app.get('/api/inquiries', (_req, res) => {
-  const store = readStore();
-  res.json({ success: true, data: store.inquiries || [] });
-});
-
-app.post('/api/inquiries', (req, res) => {
-  const payload = req.body || {};
-  if (!String(payload.clientName || '').trim() || !String(payload.phone || '').trim()) {
-    return res.status(400).json({ success: false, message: 'Name and mobile number are required.' });
-  }
-  const store = readStore();
-  const inquiryId = `INQ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-  const record = {
-    _id: `inq-${Date.now()}`,
-    inquiryId,
-    clientName: String(payload.clientName).trim(),
-    phone: String(payload.phone).trim(),
-    location: payload.location || 'Pan-India',
-    topic: payload.topic || 'General Legal Inquiry',
-    informationNeeded: String(payload.informationNeeded || '').trim(),
-    status: 'Callback Queued',
-    createdAt: new Date().toISOString(),
-  };
-  store.inquiries = [record, ...(store.inquiries || [])];
-  writeStore(store);
-  res.status(201).json({ success: true, data: record, message: 'Inquiry saved.' });
-});
-
 // Case Tracking & Submission
 app.get('/api/cases/recent-ids', (_req, res) => {
   const store = readStore();
@@ -271,65 +229,26 @@ app.get('/api/cases/:caseId', (req, res) => {
   res.json({ success: true, data: found });
 });
 
-app.post('/api/cases', (req, res) => {
-  const payload = req.body || {};
-  if (!String(payload.phone || '').trim() || !String(payload.summary || '').trim()) {
-    return res.status(400).json({ success: false, message: 'Phone and matter summary are required.' });
-  }
-  const store = readStore();
-  const caseId = `DK-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-  const today = new Date().toISOString().slice(0, 10);
-  const newCase = {
-    _id: `case-${Date.now()}`,
-    caseId,
-    title: `${payload.anonymous ? 'Confidential Matter' : payload.clientName} — ${payload.practiceArea}`,
-    clientName: payload.anonymous ? 'Confidential Identity' : payload.clientName,
-    practiceArea: payload.practiceArea || 'General Litigation',
-    city: payload.city || 'Lucknow',
-    court: payload.court || 'Jurisdiction Under Review',
-    assignedAdvocate: 'Adv. Deepak Kumar Singh (Chambers Intake)',
-    nextHearingDate: 'Assessment Call Within 24 Hrs',
-    createdAt: today,
-    currentStageIndex: 0,
-    milestones: [
-      {
-        title: 'Confidential Case Intake Received',
-        status: 'completed',
-        date: today,
-        note: `Urgency: ${payload.urgency || 'Standard'}. Summary logged securely.`,
-      },
-      {
-        title: 'Conflict Check & Partner Assignment',
-        status: 'active',
-        date: 'In Progress',
-        note: 'Matching specialist advocate in your jurisdiction.',
-      },
-      {
-        title: 'Legal Strategy & Stage-Wise Fee Quote',
-        status: 'pending',
-        date: 'Upcoming',
-        note: 'Transparent milestone proposal before formal engagement.',
-      },
-      {
-        title: 'Drafting, Notice or Filing Execution',
-        status: 'pending',
-        date: 'Upcoming',
-        note: 'Initiated upon client approval.',
-      },
-    ],
-    documents: payload.hasDocuments ? ['Client_Attached_Brief_Summary.pdf'] : [],
-  };
-  store.cases = [newCase, ...store.cases];
-  writeStore(store);
-  res.status(201).json({ success: true, data: newCase, message: 'Confidential case registered.' });
+// Safe global error handler
+app.use('/api', (_req, res) => res.status(404).json({ success: false, message: 'API endpoint not found.' }));
+const distribution = fileURLToPath(new URL('../dist/', import.meta.url));
+app.use(express.static(distribution));
+app.get('*', (_req, res) => {
+  const entry = path.join(distribution, 'index.html');
+  if (!fs.existsSync(entry)) return res.status(404).send('Build the frontend with npm run build, or use npm run dev.');
+  res.sendFile(entry);
 });
 
-// Safe global error handler
 app.use((err, _req, res, _next) => {
   console.error('Unhandled API Error:', err);
-  res.status(500).json({ success: false, message: 'Internal server error.' });
+  res.status(err.status === 400 ? 400 : 500).json({ success: false, message: err.status === 400 ? 'Invalid request body.' : 'Unable to save your request. Please try again or call the chambers desk.' });
 });
+
+const retryTimer = setInterval(() => { flushEmailOutbox().catch(() => console.error('Email queue temporarily unavailable.')); }, 60000);
+retryTimer.unref();
+flushEmailOutbox({ retryConfiguration: true }).catch(() => console.error('Email queue temporarily unavailable.'));
 
 app.listen(PORT, () => {
   console.log(`DK Associated Backend API running on http://localhost:${PORT}`);
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) console.warn('Email is not configured: run npm run email:setup; enter the API key in server/.env; restart the server.');
 });

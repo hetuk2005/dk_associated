@@ -6,3 +6,5 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+server/data/db.json
+server/data/db.json.tmp

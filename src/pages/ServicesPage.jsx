@@ -1,20 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import useAsyncList from '../hooks/useAsyncList';
+import { SkeletonList } from '../components/LoadingUI';
+import React, { useState } from 'react';
 import { CheckCircle2, Clock, ShieldCheck } from 'lucide-react';
 import { fetchLegalPackages, fetchPracticeAreas } from '../services/lawFirmService';
 import './Pages.css';
 
 export default function ServicesPage({ onOpenBooking }) {
-  const [packages, setPackages] = useState([]);
-  const [practiceAreas, setPracticeAreas] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  useEffect(() => {
-    fetchPracticeAreas().then((res) => setPracticeAreas(res.data || []));
-  }, []);
-
-  useEffect(() => {
-    fetchLegalPackages(selectedCategory).then((res) => setPackages(res.data || []));
-  }, [selectedCategory]);
+  const { data: packages, loading: packagesLoading, error: packagesError, retry: retryPackages } = useAsyncList(() => fetchLegalPackages(selectedCategory), [selectedCategory]);
+  const { data: practiceAreas, loading: areasLoading, error: areasError, retry: retryAreas } = useAsyncList(fetchPracticeAreas, []);
 
   const categories = [
     'All',
@@ -64,7 +59,10 @@ export default function ServicesPage({ onOpenBooking }) {
           </div>
 
           <div className="grid-3">
-            {packages.map((pkg) => (
+            {packagesLoading && <SkeletonList label="Loading service packages" />}
+            {packagesError && <div role="alert"><p>{packagesError}</p><button className="btn btn-outline" onClick={retryPackages}>Try again</button></div>}
+            {!packagesLoading && !packagesError && packages.length === 0 && <p>No packages are listed for this category.</p>}
+            {!packagesLoading && !packagesError && packages.map((pkg) => (
               <article
                 key={pkg._id}
                 className={`card card-hover pkg-card ${pkg.popular ? 'popular' : ''}`}
@@ -163,7 +161,9 @@ export default function ServicesPage({ onOpenBooking }) {
           </div>
 
           <div className="grid-2">
-            {practiceAreas.map((pa) => (
+            {areasLoading && <SkeletonList variant="rows" label="Loading practice areas" />}
+            {areasError && <div role="alert"><p>{areasError}</p><button className="btn btn-outline" onClick={retryAreas}>Try again</button></div>}
+            {!areasLoading && !areasError && practiceAreas.map((pa) => (
               <div key={pa._id} className="card" style={{ padding: 22, display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                   <h3 style={{ margin: 0, fontSize: '1.35rem' }}>{pa.title}</h3>

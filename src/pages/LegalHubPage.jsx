@@ -1,5 +1,7 @@
+import useAsyncList from '../hooks/useAsyncList';
+import { SkeletonList } from '../components/LoadingUI';
 import useDialog from '../hooks/useDialog';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   MessageSquareText,
@@ -33,8 +35,6 @@ export default function LegalHubPage({ onOpenBooking }) {
   const [activeTab, setActiveTab] = useState(initialTab);
 
   const [qaCategory, setQaCategory] = useState('All');
-  const [questions, setQuestions] = useState([]);
-  const [guides, setGuides] = useState([]);
   const [guideSearch, setGuideSearch] = useState('');
   const [selectedGuide, setSelectedGuide] = useState(null);
   const dialogRef = useDialog(Boolean(selectedGuide), () => setSelectedGuide(null));
@@ -49,13 +49,8 @@ export default function LegalHubPage({ onOpenBooking }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
 
-  useEffect(() => {
-    fetchQuestions(qaCategory).then((res) => setQuestions(res.data || []));
-  }, [qaCategory]);
-
-  useEffect(() => {
-    fetchLegalGuides(guideSearch).then((res) => setGuides(res.data || []));
-  }, [guideSearch]);
+  const { data: questions, setData: setQuestions, loading: questionsLoading, error: questionsError, retry: retryQuestions } = useAsyncList(() => fetchQuestions(qaCategory), [qaCategory]);
+  const { data: guides, loading: guidesLoading, error: guidesError, retry: retryGuides } = useAsyncList(() => fetchLegalGuides(guideSearch), [guideSearch]);
 
   const handleTabSwitch = (tab) => {
     setActiveTab(tab);
@@ -72,6 +67,8 @@ export default function LegalHubPage({ onOpenBooking }) {
       setQuestions((prev) => [res.data, ...prev]);
       setQForm((prev) => ({ ...prev, title: '' }));
       setSubmitMessage('Your legal question has been submitted to our Advocate Panel.');
+    } catch (err) {
+      setSubmitMessage(err.message || 'Unable to submit your question. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -130,7 +127,10 @@ export default function LegalHubPage({ onOpenBooking }) {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                  {questions.map((q) => (
+                  {questionsLoading && <SkeletonList variant="rows" label="Loading legal questions" />}
+                  {questionsError && <div role="alert"><p>{questionsError}</p><button className="btn btn-outline" onClick={retryQuestions}>Try again</button></div>}
+                  {!questionsLoading && !questionsError && questions.length === 0 && <p>No questions in this category yet.</p>}
+                  {!questionsLoading && !questionsError && questions.map((q) => (
                     <article key={q._id} className="card qa-card">
                       <div
                         style={{
@@ -323,7 +323,10 @@ export default function LegalHubPage({ onOpenBooking }) {
               </div>
 
               <div className="grid-2">
-                {guides.map((g) => (
+                {guidesLoading && <SkeletonList label="Loading legal guides" />}
+                {guidesError && <div role="alert"><p>{guidesError}</p><button className="btn btn-outline" onClick={retryGuides}>Try again</button></div>}
+                {!guidesLoading && !guidesError && guides.length === 0 && <p>No guides match your search.</p>}
+                {!guidesLoading && !guidesError && guides.map((g) => (
                   <article
                     key={g._id}
                     className="card card-hover"

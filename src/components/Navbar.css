@@ -354,3 +354,34 @@
   .utility-left, .utility-right { gap: 4px; min-width: 0; }
   .lang-select { max-width: 100px; }
 }
+
+/* Keep the full header within its parent, including intrinsic select widths. */
+.site-header { width: 100%; min-width: 0; background: #f5f0e7; box-shadow: none; }
+.site-header .main-nav { background: #f5f0e7; }
+.site-header .utility-bar { background: #24231f; }
+.site-header .brand-mark { background: #762e38; color: #f5f0e7; box-shadow: none; border: 0; border-radius: 0; }
+.site-header .brand-name { color: #24231f; }
+.site-header .nav-links a.active { background: transparent; color: #762e38; }
+.site-header .nav-links a.active::after { background: #762e38; }
+.site-header .nav-cta-desktop, .site-header .nav-cta-mobile { background: #762e38; border-color: #762e38; border-radius: 0; }
+.site-header .utility-inner, .site-header .nav-inner { min-width: 0; }
+@media (max-width: 1180px) {
+  .site-header .nav-inner { display: grid; grid-template-columns: minmax(0,1fr) 44px; min-width: 0; }
+  .site-header .nav-actions .nav-cta-desktop { display: none; }
+  .site-header .brand-lockup, .site-header .brand-text { min-width: 0; }
+  .site-header .nav-actions { grid-column: 2; grid-row: 1; width: 44px; }
+  .site-header .mobile-toggle { width: 44px; height: 44px; padding: 0; }
+  .site-header .nav-links { width: auto; min-width: 0; max-width: 100%; background: #f5f0e7; }
+  .site-header .nav-links a { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (max-width: 640px) {
+  .site-header .utility-inner { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,100px); gap: 8px; }
+  .site-header .utility-left, .site-header .utility-right, .site-header .utility-item, .site-header .lang-picker { min-width: 0; max-width: 100%; }
+  .site-header .utility-right { margin: 0; justify-self: end; }
+  .site-header .lang-select { width: 78px; max-width: 100%; }
+  .site-header .utility-item { font-size: 0.68rem; }
+  .site-header .brand-lockup { gap: 9px; }
+  .site-header .brand-name { font-size: clamp(0.95rem,4vw,1.1rem); }
+  .site-header .brand-sub { font-size: 0.5rem; letter-spacing: 0.09em; }
+  .site-header .nav-inner { min-height: 68px; }
+}

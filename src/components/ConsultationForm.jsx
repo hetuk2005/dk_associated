@@ -11,6 +11,9 @@ import {
 } from 'lucide-react';
 import { bookConsultation } from '../services/lawFirmService';
 import './Modals.css';
+import { Link } from 'react-router-dom';
+import NotificationStatus from './NotificationStatus';
+import { formatINR } from '../../shared/consultationPricing';
 
 const MODES = [
   { id: 'Chamber Visit', label: 'In-Chamber Visit', icon: Building, sub: 'High Court F-325 / Civil Court' },
@@ -31,7 +34,9 @@ const PRACTICE_OPTIONS = [
 
 const TIME_SLOTS = ['10:30 AM', '12:00 PM', '02:30 PM', '04:30 PM', '06:00 PM'];
 
-export default function ConsultationForm({ prefill = {}, onCancel, onDone, isStandalone = false }) {
+const EMPTY_PREFILL = {};
+
+export default function ConsultationForm({ prefill = EMPTY_PREFILL, onCancel, onDone, isStandalone = false }) {
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -116,6 +121,11 @@ export default function ConsultationForm({ prefill = {}, onCancel, onDone, isSta
 
   return (
     <div className="consult-form-wrap">
+      {step !== 3 && <div className="prefill-banner">
+        <strong>Consultation charge: {formatINR(prefill.pkg?.price ?? prefill.advocate?.consultationFee ?? 1500)}</strong>
+        <p>Subject to chambers confirmation. No payment is collected online.</p>
+        <Link to="/lawyer-consultation" onClick={onCancel}>Practising advocate? Request a lawyer-to-lawyer consultation →</Link>
+      </div>}
       {step !== 3 && (
         <div className="stepper">
           <div className={`stepper-item ${step >= 1 ? 'active' : ''}`}>
@@ -308,7 +318,7 @@ export default function ConsultationForm({ prefill = {}, onCancel, onDone, isSta
           </div>
 
           <div className="form-group">
-            <label className="form-label">Email Address (Optional, for calendar invite)</label>
+            <label className="form-label">Email Address (Optional, for follow-up)</label>
             <input
               type="email"
               className="form-control"
@@ -346,7 +356,7 @@ export default function ConsultationForm({ prefill = {}, onCancel, onDone, isSta
               Back
             </button>
             <button type="submit" className="btn btn-brass" disabled={submitting}>
-              {submitting ? 'Confirming Slot...' : 'Confirm Consultation'}
+              {submitting ? 'Submitting request…' : 'Request Consultation'}
             </button>
           </div>
         </form>
@@ -357,18 +367,22 @@ export default function ConsultationForm({ prefill = {}, onCancel, onDone, isSta
           <div className="confirm-icon">
             <CheckCircle2 size={42} />
           </div>
-          <h3>Your Consultation Slot is Reserved</h3>
+          <h3>Your Consultation Request is Received</h3>
           <p>
-            DK Associated Chambers Desk has logged your booking. Need immediate assistance? Call{' '}
+            Your preferred appointment is awaiting chambers confirmation. Need immediate assistance? Call{' '}
             <a href="tel:+917052222205" style={{ fontWeight: 700, color: 'var(--color-brass-700)' }}>
               +91 70522 22205
             </a>.
           </p>
 
+          <NotificationStatus notification={confirmation.notification} />
           <div className="confirm-summary">
             <div>
               <span>Reference ID</span>
               <strong className="mono">{confirmation.referenceId}</strong>
+            </div>
+            <div>
+              <span>Charge (payment not collected)</span><strong>{formatINR(confirmation.fee)}</strong>
             </div>
             <div>
               <span>Consultation Mode</span>

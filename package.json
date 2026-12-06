@@ -9,7 +9,13 @@
     "dev:client": "vite",
     "dev:server": "node server/index.js",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:intake": "node --test scripts/test-intake.mjs",
+    "email:setup": "node scripts/configure-email.mjs",
+    "email:check": "node scripts/check-email.mjs",
+    "test:email-config": "node --test scripts/test-email-config.mjs",
+    "test:email-template": "node --test scripts/test-email-template.mjs",
+    "email:preview": "node scripts/preview-email.mjs"
   },
   "dependencies": {
     "cors": "^2.8.6",

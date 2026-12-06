@@ -1,3 +1,4 @@
+import { SkeletonList } from '../components/LoadingUI';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -16,6 +17,7 @@ import {
   trackCaseById,
 } from '../services/lawFirmService';
 import './Pages.css';
+import NotificationStatus from '../components/NotificationStatus';
 
 const PRACTICE_OPTIONS = [
   'Cheque Bounce & Recovery',
@@ -33,6 +35,7 @@ export default function TrackCasePage() {
   const [lookupId, setLookupId] = useState(searchParams.get('id') || 'DK-2026-8412');
   const [activeCase, setActiveCase] = useState(null);
   const [lookupError, setLookupError] = useState('');
+  const [lookupLoading, setLookupLoading] = useState(true);
   const [demoIds, setDemoIds] = useState([]);
 
   const [caseForm, setCaseForm] = useState({
@@ -48,8 +51,11 @@ export default function TrackCasePage() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [createdBanner, setCreatedBanner] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [notification, setNotification] = useState(null);
 
   const handleLookup = async (idToFetch) => {
+    setLookupLoading(true);
     setLookupError('');
     try {
       const res = await trackCaseById(idToFetch);
@@ -57,12 +63,12 @@ export default function TrackCasePage() {
     } catch (err) {
       setActiveCase(null);
       setLookupError(err.message);
-    }
+    } finally { setLookupLoading(false); }
   };
 
   useEffect(() => {
     handleLookup(lookupId);
-    fetchAllDemoCaseIds().then((res) => setDemoIds(res.data || []));
+    fetchAllDemoCaseIds().then((res) => setDemoIds(res.data || [])).catch(() => {});
   }, []);
 
   const handleSearchSubmit = (e) => {
@@ -75,16 +81,21 @@ export default function TrackCasePage() {
     if (!caseForm.phone.trim() || !caseForm.summary.trim()) return;
     setSubmitting(true);
     setCreatedBanner('');
+    setSubmitError('');
+    setNotification(null);
     try {
       const res = await submitCaseInquiry(caseForm);
       const created = res.data;
+      setNotification(created.notification);
       setLookupId(created.caseId);
       setActiveCase(created);
       setCreatedBanner(
         `Confidential Case Registered! Your tracking ID is ${created.caseId}. Loaded in the tracker.`
       );
-      fetchAllDemoCaseIds().then((d) => setDemoIds(d.data || []));
+      fetchAllDemoCaseIds().then((d) => setDemoIds(d.data || [])).catch(() => {});
       setCaseForm((prev) => ({ ...prev, summary: '', court: '' }));
+    } catch (error) {
+      setSubmitError(error.message);
     } finally {
       setSubmitting(false);
     }
@@ -92,6 +103,8 @@ export default function TrackCasePage() {
 
   return (
     <div>
+      {submitError && <p className="form-error container" role="alert">{submitError}</p>}
+      {notification && <div className="container"><NotificationStatus notification={notification} /></div>}
       <section className="page-banner">
         <div className="container">
           <span className="eyebrow" style={{ color: 'var(--color-brass-500)' }}>
@@ -149,7 +162,8 @@ export default function TrackCasePage() {
 
               {lookupError && <div className="form-error">{lookupError}</div>}
 
-              {activeCase && (
+              {lookupLoading && <SkeletonList variant="rows" count={3} label="Loading case details" />}
+              {!lookupLoading && activeCase && (
                 <div className="card case-detail-card">
                   <div
                     style={{

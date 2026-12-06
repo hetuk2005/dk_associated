@@ -1,3 +1,4 @@
+import LazyImage from './LazyImage';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Scale,
@@ -283,7 +284,7 @@ export default function LegalAssistantBot({ onBookAdvocate }) {
                         {msg.recommendedAdvocates.map((adv) => (
                           <div key={adv._id} className="dk-bot-adv-card">
                             {adv.photo ? (
-                              <img src={adv.photo} alt={adv.name} className="dk-bot-adv-img" />
+                              <LazyImage src={adv.photo} alt={adv.name} className="dk-bot-adv-img" />
                             ) : (
                               <div className="dk-bot-adv-init">{adv.initials}</div>
                             )}

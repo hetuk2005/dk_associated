@@ -93,6 +93,8 @@ export default function Navbar({ onOpenBooking }) {
               Track Case
             </NavLink>
 
+            <NavLink to="/lawyer-consultation" onClick={closeMenu}>For Lawyers</NavLink>
+
             <div className="nav-mobile-actions">
               <button
                 type="button"

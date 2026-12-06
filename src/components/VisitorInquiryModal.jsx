@@ -13,8 +13,10 @@ import {
 import useDialog from '../hooks/useDialog';
 import { submitVisitorInquiry } from '../services/lawFirmService';
 import './Modals.css';
+import NotificationStatus from './NotificationStatus';
 
 const QUICK_TOPICS = [
+  'Complaint / Follow-up',
   'Bail / Criminal Matter',
   'High Court Writ / Quashing',
   'Property / Revenue / Mutation',
@@ -251,6 +253,7 @@ export default function VisitorInquiryModal({ isOpen, onClose }) {
                 you on <strong>{submitted.phone}</strong> with the requested legal guidance.
               </p>
 
+              <NotificationStatus notification={submitted.notification} />
               <div className="confirm-summary">
                 <div>
                   <span>Inquiry Reference</span>

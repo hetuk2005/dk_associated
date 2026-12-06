@@ -12,7 +12,7 @@ import {
 } from '../../src/data/mockDatabase.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DB_PATH = path.join(__dirname, 'db.json');
+const DB_PATH = process.env.DATA_FILE || path.join(__dirname, 'db.json');
 
 function getDefaultState() {
   return {
@@ -25,6 +25,8 @@ function getDefaultState() {
     consultations: [],
     inquiries: [],
     assistantChats: [],
+    lawyerConsultations: [],
+    emailOutbox: [],
   };
 }
 
@@ -46,17 +48,16 @@ export function readStore() {
       packages: INITIAL_PACKAGES,
       guides: INITIAL_GUIDES,
     };
-  } catch {
-    return getDefaultState();
+  } catch (error) {
+    // Never silently overwrite existing requests when a store cannot be read.
+    throw new Error('Unable to read the request store.', { cause: error });
   }
 }
 
 export function writeStore(data) {
-  try {
-    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf8');
-  } catch (err) {
-    console.error('Failed to persist store:', err.message);
-  }
+  const temporaryPath = `${DB_PATH}.tmp`;
+  fs.writeFileSync(temporaryPath, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(temporaryPath, DB_PATH);
 }
 
 export { FIRM_CONTACT };

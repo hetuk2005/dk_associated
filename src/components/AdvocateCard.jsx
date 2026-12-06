@@ -1,3 +1,4 @@
+import LazyImage from './LazyImage';
 import React from 'react';
 import {
   BadgeCheck,
@@ -20,10 +21,10 @@ export default function AdvocateCard({ advocate, onViewProfile, onBook }) {
       <div className="adv-card-top">
         {advocate.photo ? (
           <div className="adv-photo-frame">
-            <img
+            <LazyImage
               src={advocate.photo}
               alt={advocate.name}
-              className="adv-photo"
+              className="adv-photo" width="82" height="82"
               loading="lazy"
             />
           </div>
@@ -68,6 +69,7 @@ export default function AdvocateCard({ advocate, onViewProfile, onBook }) {
       </div>
 
       <div className="adv-facts">
+        {advocate.chamberNumber && <div><MapPin size={14} /><span>Chamber {advocate.chamberNumber} <small>(provisional — confirm before visiting)</small></span></div>}
         <div>
           <MapPin size={14} />
           <span>{advocate.city} • {advocate.experienceYears} yrs exp.</span>

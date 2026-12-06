@@ -1,3 +1,4 @@
+import LazyImage from './LazyImage';
 import useDialog from '../hooks/useDialog';
 import React from 'react';
 import {
@@ -23,7 +24,7 @@ export default function AdvocateModal({ advocate, onClose, onBook }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             {advocate.photo ? (
               <div className="adv-photo-frame-lg">
-                <img src={advocate.photo} alt={advocate.name} className="adv-photo" />
+                <LazyImage src={advocate.photo} alt={advocate.name} className="adv-photo" width="110" height="110" />
               </div>
             ) : (
               <div className="adv-avatar-lg">{advocate.initials}</div>
@@ -133,6 +134,7 @@ export default function AdvocateModal({ advocate, onClose, onBook }) {
             </h4>
             <p style={{ marginBottom: 8 }}>
               {advocate.chamberAddress || `${advocate.city} Chambers`}
+                {advocate.chamberAddressProvisional && <small style={{display: 'block', marginTop: 6}}>Provisional chamber number. Please confirm with the chambers desk before visiting.</small>}
             </p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <span className="badge badge-brass">{advocate.city} Chambers</span>

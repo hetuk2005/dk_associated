@@ -1,3 +1,4 @@
+import { beginLoading } from './loadingStore';
 import { request } from './apiClient';
 import { buildGroundedFallbackReply } from '../../shared/legalKnowledgeEngine';
 import {
@@ -19,6 +20,7 @@ function loadDb() {
       if (['practiceAreas', 'advocates', 'packages', 'questions', 'guides', 'cases', 'consultations']
         .every((key) => Array.isArray(parsed?.[key]))) {
         if (!Array.isArray(parsed.inquiries)) parsed.inquiries = [];
+        parsed.advocates = INITIAL_ADVOCATES;
         return parsed;
       }
     }
@@ -198,150 +200,33 @@ export async function fetchLegalGuides(search = '') {
 }
 
 export async function bookConsultation(payload) {
-  return request(
-    '/consultations',
-    {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    },
-    () => {
-      const db = loadDb();
-      const referenceId = `CONS-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-      const record = {
-        _id: `cons-${Date.now()}`,
-        referenceId,
-        ...payload,
-        status: 'Confirmed',
-        createdAt: new Date().toISOString(),
-      };
-      db.consultations = [record, ...db.consultations];
-      saveDb(db);
-      return {
-        success: true,
-        data: record,
-        message: 'Consultation slot confirmed.',
-      };
-    }
-  );
+  return request('/consultations', { method: 'POST', body: JSON.stringify(payload) });
 }
 
 export async function submitCaseInquiry(payload) {
-  return request(
-    '/cases',
-    {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    },
-    () => {
-      const db = loadDb();
-      const caseId = `DK-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-      const today = new Date().toISOString().slice(0, 10);
-      const newCase = {
-        _id: `case-${Date.now()}`,
-        caseId,
-        title: `${payload.anonymous ? 'Confidential Matter' : payload.clientName} — ${payload.practiceArea}`,
-        clientName: payload.anonymous ? 'Confidential Identity' : payload.clientName,
-        practiceArea: payload.practiceArea,
-        city: payload.city,
-        court: payload.court || 'Jurisdiction Under Review',
-        assignedAdvocate: 'Senior Intake Desk (Assigning Partner)',
-        nextHearingDate: 'Assessment Call Within 24 Hrs',
-        createdAt: today,
-        currentStageIndex: 0,
-        milestones: [
-          {
-            title: 'Confidential Case Intake Received',
-            status: 'completed',
-            date: today,
-            note: `Urgency: ${payload.urgency}. Summary logged securely.`,
-          },
-          {
-            title: 'Conflict Check & Partner Assignment',
-            status: 'active',
-            date: 'In Progress',
-            note: 'Matching specialist advocate in your city and court jurisdiction.',
-          },
-          {
-            title: 'Legal Strategy & Stage-Wise Fee Quote',
-            status: 'pending',
-            date: 'Upcoming',
-            note: 'Transparent milestone proposal before formal engagement.',
-          },
-          {
-            title: 'Drafting, Notice or Filing Execution',
-            status: 'pending',
-            date: 'Upcoming',
-            note: 'Initiated upon client approval.',
-          },
-        ],
-        documents: payload.hasDocuments ? ['Client_Attached_Brief_Summary.pdf'] : [],
-      };
-      db.cases = [newCase, ...db.cases];
-      saveDb(db);
-      return {
-        success: true,
-        data: newCase,
-        message: 'Confidential case registered.',
-      };
-    }
-  );
+  return request('/cases', { method: 'POST', body: JSON.stringify(payload) });
 }
 
 export async function trackCaseById(caseId) {
   const normalized = (caseId || '').trim().toUpperCase();
-  return request(`/cases/${encodeURIComponent(normalized)}`, { method: 'GET' }, () => {
-    const db = loadDb();
-    const found = db.cases.find((c) => c.caseId.toUpperCase() === normalized);
-    if (!found) {
-      throw new Error(`No case found with Reference ID "${normalized}". Try DK-2026-8412 or DK-2026-7904.`);
-    }
-    return { success: true, data: found };
-  });
+  return request(`/cases/${encodeURIComponent(normalized)}`, { method: 'GET' });
 }
 
 export async function fetchAllDemoCaseIds() {
-  return request('/cases/recent-ids', { method: 'GET' }, () => {
-    const db = loadDb();
-    return {
-      success: true,
-      data: db.cases.slice(0, 4).map((c) => ({ caseId: c.caseId, title: c.title })),
-    };
-  });
+  return request('/cases/recent-ids', { method: 'GET' });
 }
 
 export async function submitVisitorInquiry(payload) {
-  return request(
-    '/inquiries',
-    {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    },
-    () => {
-      const db = loadDb();
-      const inquiryId = `INQ-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-      const record = {
-        _id: `inq-${Date.now()}`,
-        inquiryId,
-        clientName: payload.clientName,
-        phone: payload.phone,
-        location: payload.location || 'Pan-India',
-        topic: payload.topic || 'General Legal Inquiry',
-        informationNeeded: payload.informationNeeded,
-        status: 'Callback Queued',
-        createdAt: new Date().toISOString(),
-      };
-      db.inquiries = [record, ...(db.inquiries || [])];
-      saveDb(db);
-      return {
-        success: true,
-        data: record,
-        message: 'Inquiry saved. Counsel will contact you shortly.',
-      };
-    }
-  );
+  return request('/inquiries', { method: 'POST', body: JSON.stringify(payload) });
 }
 
-export async function sendAssistantMessage({ message, history = [], userMeta = null }) {
+export async function sendAssistantMessage(payload) {
+  const finish = beginLoading();
+  try { return await performAssistantMessage(payload); }
+  finally { finish(); }
+}
+
+async function performAssistantMessage({ message, history = [], userMeta = null }) {
   const apiBase = import.meta.env.VITE_API_BASE_URL || '/api';
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 14000);

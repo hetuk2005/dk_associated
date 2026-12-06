@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -6,18 +6,22 @@ import ConsultationModal from './components/ConsultationModal';
 import AdvocateModal from './components/AdvocateModal';
 import VisitorInquiryModal from './components/VisitorInquiryModal';
 import LegalAssistantBot from './components/LegalAssistantBot';
-import HomePage from './pages/HomePage';
-import AdvocatesPage from './pages/AdvocatesPage';
-import ServicesPage from './pages/ServicesPage';
-import LegalHubPage from './pages/LegalHubPage';
-import TrackCasePage from './pages/TrackCasePage';
-import BookConsultationPage from './pages/BookConsultationPage';
+import { SiteLoader, PageLoader, PageLoadBoundary } from './components/LoadingUI';
+import './pages/HomePage.css';
+const HomePage = lazy(() => import('./pages/HomePage'));
+const AdvocatesPage = lazy(() => import('./pages/AdvocatesPage'));
+const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const LegalHubPage = lazy(() => import('./pages/LegalHubPage'));
+const TrackCasePage = lazy(() => import('./pages/TrackCasePage'));
+const BookConsultationPage = lazy(() => import('./pages/BookConsultationPage'));
+const LawyerConsultationPage = lazy(() => import('./pages/LawyerConsultationPage'));
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   React.useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -52,11 +56,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <SiteLoader />
       <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <Navbar onOpenBooking={openBooking} />
         <main id="main-content" tabIndex={-1} style={{ flex: 1 }}>
-          <Routes>
+          <PageLoadBoundary><Suspense fallback={<PageLoader />}><Routes>
             <Route
               path="/"
               element={
@@ -86,6 +91,7 @@ export default function App() {
             />
             <Route path="/track-case" element={<TrackCasePage />} />
             <Route path="/book-consultation" element={<BookConsultationPage />} />
+            <Route path="/lawyer-consultation" element={<LawyerConsultationPage />} />
             <Route
               path="*"
               element={
@@ -97,7 +103,7 @@ export default function App() {
                 </section>
               }
             />
-          </Routes>
+          </Routes></Suspense></PageLoadBoundary>
         </main>
         <Footer onOpenBooking={openBooking} />
 
