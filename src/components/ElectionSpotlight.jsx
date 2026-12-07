@@ -1,9 +1,10 @@
 import LazyImage from './LazyImage';
 import React from 'react';
-import { ArrowUpRight, MessageCircle, Scale } from 'lucide-react';
+import { ArrowUpRight, MessageCircle, Scale } from './Icons';
 import './ElectionSpotlight.css';
-
-export default function ElectionSpotlight({ onContact }) {
+export default function ElectionSpotlight({
+  onContact
+}) {
   return <section className="election-spotlight" id="election-desk" aria-labelledby="election-title">
     <div className="election-ribbon"><span>THE BAR. THE PEOPLE. THE WAY FORWARD.</span><span>Election season / Community desk</span></div>
     <div className="container election-layout">

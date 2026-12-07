@@ -1,137 +1,39 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Scale, PhoneCall, Globe, Menu, X, CalendarCheck, Lock } from 'lucide-react';
+import useDialog from '../hooks/useDialog';
 import './Navbar.css';
-
-const LANGUAGES = ['English', 'हिन्दी', 'ગુજરાતી', 'मराठी', 'தமிழ்'];
-
-export default function Navbar({ onOpenBooking }) {
+const LINKS = [['/', 'Home'], ['/advocates', 'Advocates'], ['/services', 'Practice & fees'], ['/legal-hub', 'Law library'], ['/track-case', 'Track a case'], ['/lawyer-consultation', 'For lawyers']];
+export default function Navbar({
+  onOpenBooking
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [selectedLang, setSelectedLang] = useState('English');
-
   const closeMenu = () => setMobileOpen(false);
+  const dialogRef = useDialog(mobileOpen, closeMenu);
   useEffect(() => {
-    const closeOnEscape = (event) => { if (event.key === 'Escape') setMobileOpen(false); };
-    const desktop = window.matchMedia('(min-width: 1181px)');
-    const closeOnDesktop = () => { if (desktop.matches) setMobileOpen(false); };
-    document.addEventListener('keydown', closeOnEscape);
-    desktop.addEventListener('change', closeOnDesktop);
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      desktop.removeEventListener('change', closeOnDesktop);
+    const media = window.matchMedia('(min-width: 1101px)');
+    const close = () => {
+      if (media.matches) setMobileOpen(false);
     };
+    media.addEventListener('change', close);
+    return () => media.removeEventListener('change', close);
   }, []);
-
-  return (
-    <header className="site-header">
-      <div className="utility-bar">
-        <div className="container utility-inner">
-          <div className="utility-left">
-            <span className="utility-item">
-              <PhoneCall size={13} />
-              <span>
-                <span className="utility-desk-label">Deepak Singh: </span>
-                <a href="tel:+917052222205"><strong>+91 70522 22205</strong></a>
-                <span className="utility-cities"> • <a href="tel:+918858328256">+91 88583 28256</a></span>
-              </span>
-            </span>
-            <span className="utility-divider">|</span>
-            <span className="utility-item utility-cities">
-              High Court F-325 • Collectorate • Civil Court, Lucknow
-            </span>
-          </div>
-
-          <div className="utility-right">
-            <label className="lang-picker" aria-label="Preferred consultation language">
-              <Globe size={13} />
-              <select
-                value={selectedLang}
-                onChange={(e) => setSelectedLang(e.target.value)}
-                className="lang-select"
-              >
-                {LANGUAGES.map((lang) => (
-                  <option key={lang} value={lang}>
-                    {lang}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Link to="/track-case" className="utility-link" onClick={closeMenu}>
-              <Lock size={12} />
-              <span>Client Portal</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <nav className="main-nav" aria-label="Primary Navigation">
-        <div className="container nav-inner">
-          <Link to="/" className="brand-lockup" onClick={closeMenu}>
-            <div className="brand-mark">
-              <Scale size={20} />
-            </div>
-            <div className="brand-text">
-              <div className="brand-name">DK ASSOCIATED</div>
-              <div className="brand-sub">ADVOCATES & SOLICITORS</div>
-            </div>
-          </Link>
-
-          <div id="primary-navigation" className={`nav-links ${mobileOpen ? 'open' : ''}`}>
-            <NavLink to="/" end onClick={closeMenu}>
-              Home
-            </NavLink>
-            <NavLink to="/advocates" onClick={closeMenu}>
-              Advocates
-            </NavLink>
-            <NavLink to="/services" onClick={closeMenu}>
-              Practice & Fees
-            </NavLink>
-            <NavLink to="/legal-hub" onClick={closeMenu}>
-              Q&A & Law Library
-            </NavLink>
-            <NavLink to="/track-case" onClick={closeMenu}>
-              Track Case
-            </NavLink>
-
-            <NavLink to="/lawyer-consultation" onClick={closeMenu}>For Lawyers</NavLink>
-
-            <div className="nav-mobile-actions">
-              <button
-                type="button"
-                className="btn btn-brass nav-cta-mobile"
-                onClick={() => {
-                  closeMenu();
-                  onOpenBooking();
-                }}
-              >
-                <CalendarCheck size={16} />
-                Book Consultation
-              </button>
-            </div>
-          </div>
-
-          <div className="nav-actions">
-            <button
-              type="button"
-              className="btn btn-brass btn-sm nav-cta-desktop"
-              onClick={() => onOpenBooking()}
-            >
-              <CalendarCheck size={15} />
-              <span>Book Consultation</span>
-            </button>
-            <button
-              type="button"
-              className="mobile-toggle"
-              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileOpen}
-              aria-controls="primary-navigation"
-              onClick={() => setMobileOpen((prev) => !prev)}
-            >
-              {mobileOpen ? <X size={21} /> : <Menu size={21} />}
-            </button>
-          </div>
-        </div>
-      </nav>
-    </header>
-  );
+  const book = () => {
+    closeMenu();
+    onOpenBooking();
+  };
+  return <header className="site-header">
+    <nav className="main-nav" aria-label="Primary navigation">
+      <Link to="/" className="brand-lockup" onClick={closeMenu} aria-label="DK Associated home"><span className="brand-mark">DK</span><span className="brand-text"><span className="brand-name">DK Associated</span><span className="brand-sub">Advocates & solicitors</span></span></Link>
+      <div className="nav-links" id="desktop-navigation">{LINKS.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}</div>
+      <button className="nav-consult" type="button" onClick={book}>Request a consultation <span aria-hidden="true">↗</span></button>
+      <button className={`mobile-toggle ${mobileOpen ? 'is-open' : ''}`} type="button" aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileOpen} aria-controls="mobile-navigation" onClick={() => setMobileOpen(!mobileOpen)}><span className="menu-bars" aria-hidden="true"><span /><span /></span></button>
+    </nav>
+    {mobileOpen && <div className="mobile-panel" id="mobile-navigation" ref={dialogRef} role="dialog" aria-modal="true" aria-label="Site navigation" tabIndex={-1}>
+      <div className="mobile-panel-top"><span className="brand-name">DK Associated</span><button type="button" className="mobile-toggle is-open" onClick={closeMenu} aria-label="Close navigation menu"><span className="menu-bars" aria-hidden="true"><span /><span /></span></button></div>
+      <nav aria-label="Mobile navigation" className="mobile-links">{LINKS.map(([to, label], index) => <NavLink to={to} end={to === '/'} key={to} onClick={closeMenu} style={{
+          '--link-delay': `${Math.min(index * 60, 360)}ms`
+        }}><span className="caption-4">0{index + 1}</span>{label}<span aria-hidden="true">↗</span></NavLink>)}</nav>
+      <div className="mobile-panel-bottom"><button className="nav-consult" onClick={book}>Request a consultation ↗</button><a href="tel:+917052222205">Chambers desk · +91 70522 22205</a></div>
+    </div>}
+  </header>;
 }

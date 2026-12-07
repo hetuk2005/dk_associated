@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from './Icons';
 import { HOME_HIGHLIGHTS } from '../data/homeHighlights';
 import './NewsHighlights.css';
-
-export default function NewsHighlights({ items = HOME_HIGHLIGHTS }) {
+export default function NewsHighlights({
+  items = HOME_HIGHLIGHTS
+}) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -25,10 +26,9 @@ export default function NewsHighlights({ items = HOME_HIGHLIGHTS }) {
   if (!item) return null;
   const move = direction => setIndex(current => (current + direction + items.length) % items.length);
   const content = <><span>{item.title}</span><ArrowUpRight size={19} aria-hidden="true" /></>;
-  return (
-    <section className="news-desk" aria-label="News and highlights" aria-roledescription="carousel"
-      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
+  return <section id="noticeboard" className="news-desk" aria-label="News and highlights" aria-roledescription="carousel" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocusCapture={() => setFocused(true)} onBlurCapture={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+  }}>
       <div className="container news-desk-inner">
         <div className="news-desk-label"><span className="news-dot" /> THE NOTICEBOARD <small>News & highlights</small></div>
         <div className="news-desk-story" role="group" aria-roledescription="slide" aria-label={`${index % items.length + 1} of ${items.length}`} aria-live={paused || focused || reducedMotion ? 'polite' : 'off'}>
@@ -42,6 +42,5 @@ export default function NewsHighlights({ items = HOME_HIGHLIGHTS }) {
           <button type="button" onClick={() => move(1)} aria-label="Next highlight"><ChevronRight size={17} /></button>
         </div>
       </div>
-    </section>
-  );
+    </section>;
 }

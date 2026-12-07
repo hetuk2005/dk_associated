@@ -2,6 +2,10 @@
 
 React/Vite frontend with an Express API for advocate discovery, consultations, customer inquiries and case intake.
 
+## Current UI redesign
+
+See [UI redesign notes](docs/UI_REDESIGN.md) for the new Manrope design system, floating navigation, full screen mobile menu, homepage structure, word reveal tagline, motion, accessibility, external font dependencies and validation.
+
 ## Branded email notifications
 
 New complaint, enquiry, customer booking and lawyer consultation emails now include a table-based HTML design in the website’s paper/oxblood palette, with a readable plain-text alternative. The email shows a reference and status, received time in IST, the submitted matter, contact information, relevant request details, and call/reply links when supplied. Empty fields, database IDs, raw arrays and internal workflow fields are omitted. Anonymous clients remain unnamed.

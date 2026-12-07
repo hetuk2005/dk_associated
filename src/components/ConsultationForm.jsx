@@ -1,54 +1,43 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Video,
-  Phone,
-  Building,
-  CheckCircle2,
-  ShieldCheck,
-  Calendar,
-  Clock,
-  PhoneCall,
-} from 'lucide-react';
+import { Video, Phone, Building, CheckCircle2, ShieldCheck, Calendar, Clock, PhoneCall } from './Icons';
 import { bookConsultation } from '../services/lawFirmService';
 import './Modals.css';
 import { Link } from 'react-router-dom';
 import NotificationStatus from './NotificationStatus';
 import { formatINR } from '../../shared/consultationPricing';
-
-const MODES = [
-  { id: 'Chamber Visit', label: 'In-Chamber Visit', icon: Building, sub: 'High Court F-325 / Civil Court' },
-  { id: 'Phone Call', label: 'Direct Phone Call', icon: Phone, sub: '+91 70522 22205 / 88583 28256' },
-  { id: 'Video Call', label: 'Video Tele-Consult', icon: Video, sub: 'Encrypted HD Chamber Link' },
-];
-
-const PRACTICE_OPTIONS = [
-  'Criminal Defence & Bail',
-  'Property, Revenue & RERA',
-  'Family & Matrimonial Law',
-  'Cheque Bounce & Recovery',
-  'High Court Writs & Consumer',
-  'Corporate & Commercial Counsel',
-  'Service, Labour & Employment',
-  'Intellectual Property & Documentation',
-];
-
+const MODES = [{
+  id: 'Chamber Visit',
+  label: 'In-Chamber Visit',
+  icon: Building,
+  sub: 'High Court F-325 / Civil Court'
+}, {
+  id: 'Phone Call',
+  label: 'Direct Phone Call',
+  icon: Phone,
+  sub: '+91 70522 22205 / 88583 28256'
+}, {
+  id: 'Video Call',
+  label: 'Video Tele-Consult',
+  icon: Video,
+  sub: 'Details provided after confirmation'
+}];
+const PRACTICE_OPTIONS = ['Criminal Defence & Bail', 'Property, Revenue & RERA', 'Family & Matrimonial Law', 'Cheque Bounce & Recovery', 'High Court Writs & Consumer', 'Corporate & Commercial Counsel', 'Service, Labour & Employment', 'Intellectual Property & Documentation'];
 const TIME_SLOTS = ['10:30 AM', '12:00 PM', '02:30 PM', '04:30 PM', '06:00 PM'];
-
 const EMPTY_PREFILL = {};
-
-export default function ConsultationForm({ prefill = EMPTY_PREFILL, onCancel, onDone, isStandalone = false }) {
+export default function ConsultationForm({
+  prefill = EMPTY_PREFILL,
+  onCancel,
+  onDone,
+  isStandalone = false
+}) {
+  const formControlId = React.useId();
   const [step, setStep] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmation, setConfirmation] = useState(null);
-
   const [form, setForm] = useState({
     mode: prefill.mode || 'Chamber Visit',
-    practiceArea:
-      prefill.practiceArea ||
-      prefill.advocate?.practiceAreas?.[0] ||
-      prefill.pkg?.category ||
-      PRACTICE_OPTIONS[0],
+    practiceArea: prefill.practiceArea || prefill.advocate?.practiceAreas?.[0] || prefill.pkg?.category || PRACTICE_OPTIONS[0],
     advocateName: prefill.advocate?.name || 'Auto-Assign Specialist Partner',
     advocateId: prefill.advocate?._id || '',
     packageTitle: prefill.pkg?.title || '',
@@ -60,33 +49,29 @@ export default function ConsultationForm({ prefill = EMPTY_PREFILL, onCancel, on
     phone: '',
     email: '',
     brief: '',
-    confidential: true,
+    confidential: true
   });
-
   useEffect(() => {
     setStep(1);
     setError('');
     setConfirmation(null);
-    setForm((prev) => ({
+    setForm(prev => ({
       ...prev,
       mode: prefill.mode || prev.mode,
-      practiceArea:
-        prefill.practiceArea ||
-        prefill.advocate?.practiceAreas?.[0] ||
-        prefill.pkg?.category ||
-        prev.practiceArea,
+      practiceArea: prefill.practiceArea || prefill.advocate?.practiceAreas?.[0] || prefill.pkg?.category || prev.practiceArea,
       advocateName: prefill.advocate?.name || 'Auto-Assign Specialist Partner',
       advocateId: prefill.advocate?._id || '',
       packageTitle: prefill.pkg?.title || '',
       city: prefill.advocate?.city || prev.city,
-      timeSlot: prefill.advocate?.slots?.[0] || prev.timeSlot,
+      timeSlot: prefill.advocate?.slots?.[0] || prev.timeSlot
     }));
   }, [prefill]);
-
   const updateField = (key, value) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
+    setForm(prev => ({
+      ...prev,
+      [key]: value
+    }));
   };
-
   const continueToDetails = () => {
     const today = new Date().toLocaleDateString('en-CA');
     if (!form.date || form.date < today || !form.timeSlot) {
@@ -96,8 +81,7 @@ export default function ConsultationForm({ prefill = EMPTY_PREFILL, onCancel, on
     setError('');
     setStep(2);
   };
-
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     const cleanedPhone = form.phone.replace(/[^\d+]/g, '');
     if (!form.clientName.trim() || cleanedPhone.length < 10) {
@@ -116,18 +100,14 @@ export default function ConsultationForm({ prefill = EMPTY_PREFILL, onCancel, on
       setSubmitting(false);
     }
   };
-
   const slots = prefill.advocate?.slots?.length ? prefill.advocate.slots : TIME_SLOTS;
-
-  return (
-    <div className="consult-form-wrap">
+  return <div className="consult-form-wrap">
       {step !== 3 && <div className="prefill-banner">
         <strong>Consultation charge: {formatINR(prefill.pkg?.price ?? prefill.advocate?.consultationFee ?? 1500)}</strong>
         <p>Subject to chambers confirmation. No payment is collected online.</p>
-        <Link to="/lawyer-consultation" onClick={onCancel}>Practising advocate? Request a lawyer-to-lawyer consultation →</Link>
+        <Link to="/lawyer-consultation" onClick={onCancel}>Practising advocate? Request a lawyer to lawyer consultation →</Link>
       </div>}
-      {step !== 3 && (
-        <div className="stepper">
+      {step !== 3 && <div className="stepper">
           <div className={`stepper-item ${step >= 1 ? 'active' : ''}`}>
             <span>1</span> Mode &amp; Schedule
           </div>
@@ -135,219 +115,141 @@ export default function ConsultationForm({ prefill = EMPTY_PREFILL, onCancel, on
           <div className={`stepper-item ${step >= 2 ? 'active' : ''}`}>
             <span>2</span> Client Details
           </div>
-        </div>
-      )}
+        </div>}
 
-      {prefill.pkg && step !== 3 && (
-        <div className="prefill-banner">
+      {prefill.pkg && step !== 3 && <div className="prefill-banner">
           <strong>Selected Package:</strong> {prefill.pkg.title} (₹
           {prefill.pkg.price.toLocaleString('en-IN')})
-        </div>
-      )}
+        </div>}
 
-      {prefill.advocate && step !== 3 && (
-        <div className="prefill-banner">
+      {prefill.advocate && step !== 3 && <div className="prefill-banner">
           <strong>Counsel:</strong> {prefill.advocate.name} • {prefill.advocate.city} (₹
           {prefill.advocate.consultationFee.toLocaleString('en-IN')}/session)
-        </div>
-      )}
+        </div>}
 
-      {step === 1 && (
-        <div className="modal-step-content">
-          {error && (
-            <div className="form-error" role="alert">
+      {step === 1 && <div className="modal-step-content">
+          {error && <div className="form-error" role="alert">
               {error}
-            </div>
-          )}
+            </div>}
 
           <div className="form-group">
             <label className="form-label">Select Consultation Mode</label>
             <div className="mode-grid">
-              {MODES.map((m) => {
-                const Icon = m.icon;
-                const active = form.mode === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    className={`mode-card ${active ? 'active' : ''}`}
-                    onClick={() => updateField('mode', m.id)}
-                  >
+              {MODES.map(m => {
+            const Icon = m.icon;
+            const active = form.mode === m.id;
+            return <button key={m.id} type="button" className={`mode-card ${active ? 'active' : ''}`} onClick={() => updateField('mode', m.id)}>
                     <Icon size={18} className="mode-icon" />
                     <div className="mode-text">
                       <div className="mode-label">{m.label}</div>
                       <div className="mode-sub">{m.sub}</div>
                     </div>
-                  </button>
-                );
-              })}
+                  </button>;
+          })}
             </div>
           </div>
 
           <div className="consult-two-col">
             <div className="form-group">
-              <label className="form-label">Practice Area</label>
-              <select
-                className="form-control"
-                value={form.practiceArea}
-                onChange={(e) => updateField('practiceArea', e.target.value)}
-              >
-                {PRACTICE_OPTIONS.map((p) => (
-                  <option key={p} value={p}>
+              <label className="form-label" htmlFor={`${formControlId}-field-1`}>Practice Area</label>
+              <select className="form-control" value={form.practiceArea} onChange={e => updateField('practiceArea', e.target.value)} id={`${formControlId}-field-1`}>
+                {PRACTICE_OPTIONS.map(p => <option key={p} value={p}>
                     {p}
-                  </option>
-                ))}
+                  </option>)}
               </select>
             </div>
 
             <div className="form-group">
-              <label className="form-label">Chamber / Jurisdiction</label>
-              <select
-                className="form-control"
-                value={form.city}
-                onChange={(e) => updateField('city', e.target.value)}
-              >
-                {[
-                  'Lucknow (High Court F-325)',
-                  'Lucknow (Collectorate)',
-                  'Lucknow (Civil Court)',
-                  'Pan-India Online',
-                ].map((c) => (
-                  <option key={c} value={c}>
+              <label className="form-label" htmlFor={`${formControlId}-field-2`}>Chamber / Jurisdiction</label>
+              <select className="form-control" value={form.city} onChange={e => updateField('city', e.target.value)} id={`${formControlId}-field-2`}>
+                {['Lucknow (High Court F-325)', 'Lucknow (Collectorate)', 'Lucknow (Civil Court)', 'Pan-India Online'].map(c => <option key={c} value={c}>
                     {c}
-                  </option>
-                ))}
+                  </option>)}
               </select>
             </div>
           </div>
 
           <div className="consult-two-col">
             <div className="form-group">
-              <label className="form-label">
-                <Calendar size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+              <label className="form-label" htmlFor={`${formControlId}-field-3`}>
+                <Calendar size={14} style={{
+              verticalAlign: 'middle',
+              marginRight: 4
+            }} />
                 Preferred Date
               </label>
-              <input
-                type="date"
-                className="form-control"
-                value={form.date}
-                min={new Date().toLocaleDateString('en-CA')}
-                onChange={(e) => updateField('date', e.target.value)}
-              />
+              <input type="date" className="form-control" value={form.date} min={new Date().toLocaleDateString('en-CA')} onChange={e => updateField('date', e.target.value)} id={`${formControlId}-field-3`} />
             </div>
 
             <div className="form-group">
-              <label className="form-label">Preferred Language</label>
-              <select
-                className="form-control"
-                value={form.language}
-                onChange={(e) => updateField('language', e.target.value)}
-              >
-                {['Hindi', 'English', 'Gujarati', 'Marathi', 'Tamil', 'Punjabi'].map((l) => (
-                  <option key={l} value={l}>
+              <label className="form-label" htmlFor={`${formControlId}-field-4`}>Preferred Language</label>
+              <select className="form-control" value={form.language} onChange={e => updateField('language', e.target.value)} id={`${formControlId}-field-4`}>
+                {['Hindi', 'English', 'Gujarati', 'Marathi', 'Tamil', 'Punjabi'].map(l => <option key={l} value={l}>
                     {l}
-                  </option>
-                ))}
+                  </option>)}
               </select>
             </div>
           </div>
 
           <div className="form-group">
             <label className="form-label">
-              <Clock size={14} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+              <Clock size={14} style={{
+            verticalAlign: 'middle',
+            marginRight: 4
+          }} />
               Select Time Slot (IST)
             </label>
             <div className="slot-row">
-              {slots.map((slot) => (
-                <button
-                  key={slot}
-                  type="button"
-                  className={`slot-pill ${form.timeSlot === slot ? 'active' : ''}`}
-                  onClick={() => updateField('timeSlot', slot)}
-                >
+              {slots.map(slot => <button key={slot} type="button" className={`slot-pill ${form.timeSlot === slot ? 'active' : ''}`} onClick={() => updateField('timeSlot', slot)}>
                   {slot}
-                </button>
-              ))}
+                </button>)}
             </div>
           </div>
 
           <div className="modal-footer-actions">
-            {!isStandalone && (
-              <button type="button" className="btn btn-outline" onClick={onCancel}>
+            {!isStandalone && <button type="button" className="btn btn-outline" onClick={onCancel}>
                 Cancel
-              </button>
-            )}
+              </button>}
             <button type="button" className="btn btn-primary" onClick={continueToDetails}>
               Continue to Client Details
             </button>
           </div>
-        </div>
-      )}
+        </div>}
 
-      {step === 2 && (
-        <form onSubmit={handleSubmit} className="modal-step-content">
-          {error && (
-            <div className="form-error" role="alert">
+      {step === 2 && <form onSubmit={handleSubmit} className="modal-step-content">
+          {error && <div className="form-error" role="alert">
               {error}
-            </div>
-          )}
+            </div>}
 
           <div className="consult-two-col">
             <div className="form-group">
-              <label className="form-label">Full Name *</label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="e.g., Siddharth Mehta"
-                value={form.clientName}
-                onChange={(e) => updateField('clientName', e.target.value)}
-                required
-              />
+              <label className="form-label" htmlFor={`${formControlId}-field-5`}>Full Name *</label>
+              <input type="text" className="form-control" placeholder="e.g., Siddharth Mehta" value={form.clientName} onChange={e => updateField('clientName', e.target.value)} required id={`${formControlId}-field-5`} />
             </div>
             <div className="form-group">
-              <label className="form-label">Mobile Number *</label>
-              <input
-                type="tel"
-                className="form-control"
-                placeholder="+91 98XXXXXXXX"
-                value={form.phone}
-                onChange={(e) => updateField('phone', e.target.value)}
-                required
-              />
+              <label className="form-label" htmlFor={`${formControlId}-field-6`}>Mobile Number *</label>
+              <input type="tel" className="form-control" placeholder="+91 98XXXXXXXX" value={form.phone} onChange={e => updateField('phone', e.target.value)} required id={`${formControlId}-field-6`} />
             </div>
           </div>
 
           <div className="form-group">
-            <label className="form-label">Email Address (Optional, for follow-up)</label>
-            <input
-              type="email"
-              className="form-control"
-              placeholder="name@example.com"
-              value={form.email}
-              onChange={(e) => updateField('email', e.target.value)}
-            />
+            <label className="form-label" htmlFor={`${formControlId}-field-7`}>Email Address (Optional, for follow up)</label>
+            <input type="email" className="form-control" placeholder="name@example.com" value={form.email} onChange={e => updateField('email', e.target.value)} id={`${formControlId}-field-7`} />
           </div>
 
           <div className="form-group">
-            <label className="form-label">What Legal Information / Help Do You Need?</label>
-            <textarea
-              rows={3}
-              className="form-control"
-              placeholder="Briefly describe your legal issue, court stage, city, or urgency..."
-              value={form.brief}
-              onChange={(e) => updateField('brief', e.target.value)}
-            />
+            <label className="form-label" htmlFor={`${formControlId}-field-8`}>What Legal Information / Help Do You Need?</label>
+            <textarea rows={3} className="form-control" placeholder="Briefly describe your legal issue, court stage, city, or urgency..." value={form.brief} onChange={e => updateField('brief', e.target.value)} id={`${formControlId}-field-8`} />
           </div>
 
           <label className="checkbox-row">
-            <input
-              type="checkbox"
-              checked={form.confidential}
-              onChange={(e) => updateField('confidential', e.target.checked)}
-            />
+            <input type="checkbox" checked={form.confidential} onChange={e => updateField('confidential', e.target.checked)} />
             <span>
-              <ShieldCheck size={15} style={{ verticalAlign: 'text-bottom', marginRight: 4 }} />
-              Protect my details under Advocate-Client Privilege
+              <ShieldCheck size={15} style={{
+            verticalAlign: 'text-bottom',
+            marginRight: 4
+          }} />
+              Request confidential handling of my enquiry
             </span>
           </label>
 
@@ -359,18 +261,19 @@ export default function ConsultationForm({ prefill = EMPTY_PREFILL, onCancel, on
               {submitting ? 'Submitting request…' : 'Request Consultation'}
             </button>
           </div>
-        </form>
-      )}
+        </form>}
 
-      {step === 3 && confirmation && (
-        <div className="confirmation-box">
+      {step === 3 && confirmation && <div className="confirmation-box">
           <div className="confirm-icon">
             <CheckCircle2 size={42} />
           </div>
           <h3>Your Consultation Request is Received</h3>
           <p>
             Your preferred appointment is awaiting chambers confirmation. Need immediate assistance? Call{' '}
-            <a href="tel:+917052222205" style={{ fontWeight: 700, color: 'var(--color-brass-700)' }}>
+            <a href="tel:+917052222205" style={{
+          fontWeight: 700,
+          color: 'var(--color-brass-700)'
+        }}>
               +91 70522 22205
             </a>.
           </p>
@@ -408,23 +311,21 @@ export default function ConsultationForm({ prefill = EMPTY_PREFILL, onCancel, on
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        gap: 8,
+        flexWrap: 'wrap'
+      }}>
             <a href="tel:+917052222205" className="btn btn-brass">
               <PhoneCall size={15} /> Call +91 70522 22205
             </a>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                if (onDone) onDone();
-                else setStep(1);
-              }}
-            >
+            <button type="button" className="btn btn-primary" onClick={() => {
+          if (onDone) onDone();else setStep(1);
+        }}>
               {isStandalone ? 'Book Another Slot' : 'Done'}
             </button>
           </div>
-        </div>
-      )}
-    </div>
-  );
+        </div>}
+    </div>;
 }
