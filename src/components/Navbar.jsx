@@ -23,7 +23,7 @@ export default function Navbar({
   };
   return <header className="site-header">
     <nav className="main-nav" aria-label="Primary navigation">
-      <Link to="/" className="brand-lockup" onClick={closeMenu} aria-label="DK Associated home"><span className="brand-mark">DK</span><span className="brand-text"><span className="brand-name">DK Associated</span><span className="brand-sub">Advocates & solicitors</span></span></Link>
+      <Link to="/" className="brand-lockup" onClick={closeMenu} aria-label="DK Associated home"><img className="brand-logo" src="/Logo.svg" alt="DK Associated" width="859" height="485" /></Link>
       <div className="nav-links" id="desktop-navigation">{LINKS.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}</div>
       <button className="nav-consult" type="button" onClick={book}>Request a consultation <span aria-hidden="true">↗</span></button>
       <button className={`mobile-toggle ${mobileOpen ? 'is-open' : ''}`} type="button" aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={mobileOpen} aria-controls="mobile-navigation" onClick={() => setMobileOpen(!mobileOpen)}><span className="menu-bars" aria-hidden="true"><span /><span /></span></button>
