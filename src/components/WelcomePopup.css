@@ -11,26 +11,9 @@
 
 .welcome-dialog {
     position: relative;
-    width: 50%;
     background: var(--page-surface);
     border: 1px solid var(--page-line);
     border-radius: 13px;
-}
-
-.welcome-close {
-    position: absolute;
-    top: 9px;
-    right: 9px;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 45px;
-    height: 45px;
-    border: 1px solid #d5cbbd;
-    border-radius: 50%;
-    background: #fff;
-    color: #24231f;
-    cursor: pointer;
 }
 
 .welcome-image-link {
@@ -58,15 +41,37 @@
     float: right;
 }
 
-.welcome-caption small {
-    display: block;
-    margin-top: 5px;
-    font: var(--caption-3);
-    color: var(--page-muted);
+.welcome-close {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+    border: 1px solid #d5cbbd;
+    border-radius: 50%;
+    background: #fff;
+    color: #24231f;
+    cursor: pointer;
+    appearance: none;
 }
 
-.welcome-close:focus-visible,
-.welcome-image-link:focus-visible {
-    outline: 3px solid #b07c24;
-    outline-offset: 5px;
+.welcome-close svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.welcome-close:focus-visible {
+    outline: 2px solid #762e38;
+    outline-offset: 3px;
+}
+
+.welcome-close:focus,
+.welcome-close:focus-visible {
+    outline: none;
+    box-shadow: none;
 }

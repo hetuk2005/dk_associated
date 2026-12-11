@@ -32,15 +32,16 @@ export default function WelcomePopup() {
           aria-label="Close welcome popup"
         >
           <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            viewBox="0 0 25 25"
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
+            strokeLinecap="round"
             aria-hidden="true"
           >
-            <path d="m6 6 12 12M18 6 6 18" />
+            <path d="M6 6L18 18M18 6L6 18" />
           </svg>
         </button>
         <a
@@ -52,7 +53,7 @@ export default function WelcomePopup() {
         >
           {!imageFailed && (
             <img
-              src="/images/Pop_Up.jpeg"
+              src="/images/Pop_Up.png"
               alt="DK Associated announcement. Select to enquire on WhatsApp."
               onError={() => setImageFailed(true)}
             />
