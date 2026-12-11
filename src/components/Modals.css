@@ -41,7 +41,7 @@
 
 .topic-chip:hover,
 .topic-chip.active {
-  background: var(--color-navy-900);
+  background: #24231f;
   color: var(--color-white);
   border-color: var(--color-navy-900);
 }
@@ -120,7 +120,7 @@
 }
 
 .modal-close {
-  background: var(--color-white);
+  background: var(--page-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   padding: 4px;
@@ -171,7 +171,7 @@
 }
 
 .stepper-item.active span {
-  background: var(--color-navy-900);
+  background: #24231f;
   color: var(--color-white);
   border-color: var(--color-navy-900);
 }
@@ -211,7 +211,7 @@
   padding: 12px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-white);
+  background: var(--page-surface);
   cursor: pointer;
   text-align: left;
   color: var(--color-navy-900);
@@ -255,13 +255,13 @@
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-strong);
-  background: var(--color-white);
+  background: var(--page-surface);
   cursor: pointer;
   font: var(--caption-4);
 }
 
 .slot-pill.active {
-  background: var(--color-navy-900);
+  background: #24231f;
   color: var(--color-white);
   border-color: var(--color-navy-900);
 }
@@ -350,14 +350,14 @@
   overflow: hidden;
   border: 2px solid rgba(176, 124, 36, 0.5);
   flex-shrink: 0;
-  background: var(--color-navy-900);
+  background: #24231f;
 }
 
 .adv-avatar-lg {
   width: 66px;
   height: 76px;
   border-radius: var(--radius-md);
-  background: var(--color-navy-900);
+  background: #24231f;
   color: var(--color-brass-500);
   font-family: var(--font-sans);
   display: flex;

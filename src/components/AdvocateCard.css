@@ -18,7 +18,7 @@
   overflow: hidden;
   flex-shrink: 0;
   border: 2px solid rgba(176, 124, 36, 0.55);
-  background: var(--color-navy-900);
+  background: #24231f;
   box-shadow: none;
 }
 

@@ -1,0 +1,145 @@
+/* Shared surfaces preserve the ivory / oxblood identity in both themes. */
+:root {
+  color-scheme: light;
+  --page-paper: #f5f0e7;
+  --page-surface: #ffffff;
+  --page-ink: #24231f;
+  --page-muted: #625b53;
+  --page-line: #d5cbbd;
+  --page-accent: #762e38;
+  --nav-surface: #f5f0e7ef;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page-paper: #191918;
+  --page-surface: #242422;
+  --page-ink: #f5f0e7;
+  --page-muted: #c2b9ad;
+  --page-line: #514a43;
+  --page-accent: #efacb5;
+  --nav-surface: #242422f5;
+  --color-navy-950: #faf7f0;
+  --color-navy-900: #f5f0e7;
+  --color-navy-800: #e8e0d4;
+  --color-navy-700: #e8e0d4;
+  --color-slate-600: #c2b9ad;
+  --color-slate-500: #c2b9ad;
+  --color-slate-400: #b7ad9f;
+  --color-ivory-50: #191918;
+  --color-ivory-100: #242422;
+  --color-border: #514a43;
+  --color-border-strong: #75695d;
+  --color-brass-700: #e3c59a;
+  --color-brass-600: #d9b578;
+  --color-brass-500: #d9b578;
+  --color-brass-100: #3a3022;
+  --color-brass-50: #2d281f;
+  --color-emerald-700: #8bddb5;
+  --color-emerald-100: #183a2b;
+  --color-crimson-700: #ffb3bf;
+  --color-crimson-100: #45272e;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--page-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--page-ink);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--page-surface);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--page-accent);
+  outline-offset: 4px;
+}
+
+html[data-theme="dark"] .chambers-hero h1 {
+  background: none;
+  -webkit-text-fill-color: var(--page-ink);
+  color: var(--page-ink);
+}
+
+html[data-theme="dark"] :is(.btn-primary, .journal-button, .nav-consult, .footer-consult, .mode-card.active, .slot-pill.active, .topic-chip.active, .tab-pill.active) {
+  background: #762e38;
+  border-color: #bc7a86;
+  color: #fffaf3;
+}
+
+html[data-theme="dark"] :is(input, select, textarea, .form-control) {
+  background-color: var(--page-surface);
+  color: var(--page-ink);
+  border-color: var(--page-line);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #b7ad9f;
+}
+
+html[data-theme="dark"] .brand-logo {
+  background: transparent;
+  border-radius: 9px;
+}
+
+html[data-theme="dark"] .dk-bot-launcher {
+  background: #242422;
+  color: #fffaf3;
+}
+
+html[data-theme="dark"] :is(.section-dark, .page-banner) {
+  color: #fffaf3;
+}
+
+html[data-theme="dark"] :is(.skeleton-block, .image-placeholder) {
+  background-color: #3a3732;
+}
+
+@media(max-width:1100px) {
+  .main-nav>.theme-toggle {
+    margin-left: auto;
+  }
+
+  .main-nav>.nav-consult {
+    margin-left: 0;
+  }
+}
+
+html[data-theme="dark"] :is(.faq-section, .journal-office, .skeleton-item) {
+  background: var(--page-surface);
+}
+
+html[data-theme="dark"] .election-spotlight {
+  --election-wine: #57212a;
+}
+
+html[data-theme="dark"] .news-desk {
+  background: #57212a;
+}
+
+html[data-theme="dark"] .site-footer {
+  --footer-rule: var(--page-line);
+}
+
+html[data-theme="dark"] .mode-card.active .mode-sub {
+  color: #fffaf3;
+}
+
+html[data-theme="dark"] .peer-page {
+  --peer-paper: var(--page-paper);
+  --peer-gold: #e3c59a;
+  --peer-line: var(--page-line);
+}
+
+html[data-theme="dark"] .peer-rate:is(:hover, .is-selected) {
+  background: var(--page-surface);
+}

@@ -1,4 +1,4 @@
-.news-desk { background: #762e38; color: #fffaf3; }
+.news-desk { background: var(--page-accent); color: #fffaf3; }
 .news-desk-inner { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 24px; align-items: center; min-height: 96px; padding-block: 16px; }
 .news-desk-label { letter-spacing: 0.08em; font: var(--caption-3); }
 .news-desk-label small { display: block; margin: 4px 0 0 16px; opacity: 0.85; letter-spacing: 0; font: var(--caption-5); }

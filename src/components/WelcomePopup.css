@@ -1,0 +1,72 @@
+.welcome-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: #000a;
+    display: flex;
+    justify-content: center;
+    padding: 2.1rem 1rem;
+    overflow: auto;
+}
+
+.welcome-dialog {
+    position: relative;
+    width: 50%;
+    background: var(--page-surface);
+    border: 1px solid var(--page-line);
+    border-radius: 13px;
+}
+
+.welcome-close {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    border: 1px solid #d5cbbd;
+    border-radius: 50%;
+    background: #fff;
+    color: #24231f;
+    cursor: pointer;
+}
+
+.welcome-image-link {
+    display: block;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.welcome-image-link img {
+    display: block;
+    width: 100%;
+    height: 90vh;
+    object-fit: fill;
+    margin: auto;
+}
+
+.welcome-caption {
+    display: block;
+    padding: 1rem 1.5rem;
+    font: var(--body-1);
+    color: var(--page-ink);
+}
+
+.welcome-caption>span {
+    float: right;
+}
+
+.welcome-caption small {
+    display: block;
+    margin-top: 5px;
+    font: var(--caption-3);
+    color: var(--page-muted);
+}
+
+.welcome-close:focus-visible,
+.welcome-image-link:focus-visible {
+    outline: 3px solid #b07c24;
+    outline-offset: 5px;
+}

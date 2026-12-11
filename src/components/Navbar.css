@@ -12,9 +12,9 @@
     gap: 24px;
     min-height: 80px;
     padding: 12px 16px;
-    background: #f5f0e7eF;
+    background: var(--nav-surface);
     backdrop-filter: blur(24px);
-    border: 1px solid #d5cbbd;
+    border: 1px solid var(--page-line);
     border-radius: 16px;
 }
 
@@ -31,7 +31,7 @@
     width: 40px;
     height: 40px;
     border-radius: 8px;
-    background: #762e38;
+    background: var(--page-accent);
     color: #fff;
     font: var(--body-1);
 }
@@ -43,12 +43,12 @@
 
 .brand-name {
     letter-spacing: -.03em;
-    color: #24231f;
+    color: var(--page-ink);
     font: var(--body-1);
 }
 
 .brand-sub {
-    color: #625b53;
+    color: var(--page-muted);
     font: var(--caption-5);
 }
 
@@ -61,7 +61,7 @@
 }
 
 .nav-links a {
-    color: #625b53;
+    color: var(--page-muted);
     padding: 8px 0;
     border-bottom: 1px solid transparent;
     white-space: nowrap;
@@ -69,12 +69,12 @@
 }
 
 .nav-links a.active {
-    color: #762e38;
-    border-color: #762e38;
+    color: var(--page-accent);
+    border-color: var(--page-accent);
 }
 
 .nav-links a:hover {
-    color: #762e38;
+    color: var(--page-accent);
 }
 
 .nav-consult {
@@ -83,9 +83,9 @@
     align-items: center;
     gap: 12px;
     padding: 8px 12px;
-    border: 1px solid #762e38;
+    border: 1px solid var(--page-accent);
     border-radius: 8px;
-    background: #762e38;
+    background: var(--page-accent);
     color: #fffaf3;
     cursor: pointer;
     font: var(--button-sm);
@@ -101,9 +101,9 @@
     width: 40px;
     height: 40px;
     padding: 8px;
-    border: 1px solid #d5cbbd;
+    border: 1px solid var(--page-line);
     border-radius: 8px;
-    color: #24231f;
+    color: var(--page-ink);
     background: transparent;
     cursor: pointer;
 }
@@ -133,7 +133,7 @@
     position: fixed;
     inset: 0;
     min-height: 100dvh;
-    background: #f5f0e7fa;
+    background: var(--nav-surface);
     backdrop-filter: blur(32px);
     padding: 24px;
     overflow-y: auto;
@@ -160,7 +160,7 @@
     align-items: center;
     gap: 16px;
     padding: 16px 0;
-    border-bottom: 1px solid #d5cbbd;
+    border-bottom: 1px solid var(--page-line);
     animation: menu-link-enter 500ms cubic-bezier(.22, 1, .36, 1) both;
     animation-delay: var(--link-delay);
     font: var(--heading-4);
@@ -172,11 +172,11 @@
 }
 
 .mobile-links a.active {
-    color: #762e38;
+    color: var(--page-accent);
 }
 
 .mobile-links .caption-4 {
-    color: #625b53;
+    color: var(--page-muted);
 }
 
 .mobile-panel-bottom {

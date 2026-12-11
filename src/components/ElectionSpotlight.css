@@ -1,23 +1,196 @@
-.election-spotlight { --election-wine: #762e38; --election-paper: #fff8ed; --election-gold: #e3c59a; background: var(--election-wine); color: var(--election-paper); position: relative; overflow: hidden; scroll-margin-top: 96px; }
-.election-ribbon { display: flex; justify-content: space-between; gap: 16px; padding: 12px max(24px, calc((100% - 96px)/2)); border-block: 1px solid #e3c59a70; color: var(--election-gold); letter-spacing: .12em; font: var(--caption-4); }
-.election-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 40px 80px; padding-top: 64px; }
-.election-copy { align-self: center; padding-bottom: 24px; position: relative; z-index: 1; }
-.election-eyebrow { display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .06em; color: var(--election-gold); font: var(--caption-4); }
-.chambers-home .election-copy h2 { margin: 24px 0; letter-spacing: -.045em; font: var(--heading-2); }
-.chambers-home .election-copy h2 em { color: var(--election-gold); }
-.chambers-home .election-copy p { max-width: 470px; color: var(--election-paper); font: var(--body-6); }
-.election-contact { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; padding: 16px 16px; background: var(--election-paper); color: #57212a; border: 1px solid var(--election-paper); cursor: pointer; transition: background 300ms; font: var(--caption-5); }
-.election-contact:hover { background: var(--election-gold); }
-.election-notices { display: inline-flex; align-items: center; gap: 12px; margin-top: 16px; color: var(--election-gold); border-bottom: 1px solid #e3c59a70; padding-bottom: 4px; font: var(--caption-5); }
-.election-portrait { position: relative; margin: 0 16px 0 0; align-self: end; }
-.election-portrait-border { position: absolute; inset: -16px -16px 16px 16px; border: 1px solid var(--election-gold); pointer-events: none; }
-.election-portrait img { display: block; width: 100%; aspect-ratio: 4 / 4.4; object-fit: cover; object-position: center top; filter: saturate(.8); }
-.election-portrait figcaption { position: relative; padding: 16px 24px; background: #f5f0e7; color: #24231f; }
-.election-portrait figcaption span { display: block; letter-spacing: .08em; font: var(--caption-5); }
-.election-portrait figcaption strong { display: block; margin: 4px 0; font: var(--heading-5); }
-.election-footnote { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 24px; border-top: 1px solid #e3c59a70; padding: 16px 0; }
-.election-footnote > span { letter-spacing: .1em; color: var(--election-gold); font: var(--caption-5); }
-.chambers-home .election-footnote p { margin: 0; color: var(--election-paper); font: var(--caption-5); }
-.election-spotlight :focus-visible { outline: 3px solid var(--election-gold); outline-offset: 5px; }
-@media (max-width: 760px) { .election-layout { gap: 32px; padding-top: 48px; } .election-ribbon { flex-direction: column; padding-inline: 16px; gap: 4px; } .election-footnote { flex-direction: column; align-items: flex-start; gap: 8px; } }
-@media (max-width: 540px) { .election-layout { grid-template-columns: minmax(0, 1fr); } .election-portrait { max-width: 400px; margin-top: 12px; } .election-copy { padding-bottom: 0; } .election-portrait img { aspect-ratio: 4/3.5; } }
+.election-spotlight {
+    --election-wine: var(--page-accent);
+    --election-paper: #fff8ed;
+    --election-gold: #e3c59a;
+    background: var(--election-wine);
+    color: var(--election-paper);
+    position: relative;
+    overflow: hidden;
+    scroll-margin-top: 97px;
+}
+
+.election-ribbon {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    border-block: 1px solid #e3c59a70;
+    color: var(--election-gold);
+    letter-spacing: .13em;
+    font: var(--caption-4);
+}
+
+.election-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: 5rem;
+    padding-top: 6.1rem;
+}
+
+.election-copy {
+    align-self: center;
+    padding-bottom: 25px;
+    position: relative;
+    z-index: 1;
+}
+
+.election-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--election-gold);
+    font: var(--caption-4);
+}
+
+.chambers-home .election-copy h2 {
+    margin: 1.5rem 0;
+    letter-spacing: -.045em;
+    font: var(--heading-2);
+}
+
+.chambers-home .election-copy h2 em {
+    color: var(--election-gold);
+}
+
+.chambers-home .election-copy p {
+    /* max-width: 470px; */
+    color: var(--election-paper);
+    font: var(--body-6);
+}
+
+.election-contact {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    margin-top: 1.5rem;
+    padding: 1rem;
+    background: var(--election-paper);
+    color: #57212a;
+    border: 1px solid var(--election-paper);
+    cursor: pointer;
+    transition: background 300ms;
+    font: var(--caption-5);
+}
+
+.election-contact:hover {
+    background: var(--election-gold);
+}
+
+.election-notices {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 1rem;
+    color: var(--election-gold);
+    border-bottom: 1px solid #e3c59a70;
+    padding-bottom: 0.3rem;
+    font: var(--caption-5);
+}
+
+.election-portrait {
+    position: relative;
+    margin: 0 1rem 0 0;
+    align-self: end;
+}
+
+.election-portrait-border {
+    position: absolute;
+    border: 1px solid var(--election-gold);
+    pointer-events: none;
+}
+
+.election-portrait img {
+    display: block;
+    width: 100%;
+    /* aspect-ratio: 4 / 4.4; */
+    object-fit: cover;
+    object-position: center top;
+    filter: saturate(.7);
+}
+
+.election-portrait figcaption {
+    position: relative;
+    padding: 1rem 1.7rem;
+    background: var(--page-paper);
+    color: var(--page-ink);
+}
+
+.election-portrait figcaption span {
+    display: block;
+    letter-spacing: .09em;
+    font: var(--caption-5);
+}
+
+.election-portrait figcaption strong {
+    display: block;
+    margin: 0.3rem 0;
+    font: var(--heading-5);
+}
+
+.election-footnote {
+    /* grid-column: 1 / -1; */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.7rem;
+    border-top: 1px solid #e3c59a70;
+    padding: 1rem 0;
+}
+
+.election-footnote>span {
+    letter-spacing: .1em;
+    color: var(--election-gold);
+    font: var(--caption-5);
+}
+
+.chambers-home .election-footnote p {
+    margin: 0;
+    color: var(--election-paper);
+    font: var(--caption-5);
+}
+
+.election-spotlight :focus-visible {
+    outline: 3px solid var(--election-gold);
+    outline-offset: 5px;
+}
+
+@media (max-width: 760px) {
+    .election-layout {
+        gap: 32px;
+        padding-top: 48px;
+    }
+
+    .election-ribbon {
+        flex-direction: column;
+        padding-inline: 16px;
+        gap: 4px;
+    }
+
+    .election-footnote {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}
+
+@media (max-width: 540px) {
+    .election-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .election-portrait {
+        max-width: 400px;
+        margin-top: 12px;
+    }
+
+    .election-copy {
+        padding-bottom: 0;
+    }
+
+    .election-portrait img {
+        aspect-ratio: 4/3.5;
+    }
+}

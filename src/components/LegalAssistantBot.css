@@ -42,7 +42,7 @@
   max-width: calc(100vw - 24px);
   height: 610px;
   max-height: calc(100vh - 36px);
-  background: var(--color-white);
+  background: var(--page-surface);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border-strong);
   box-shadow: none;
@@ -147,7 +147,7 @@
   align-items: center;
   gap: 4px;
   border: 1px solid var(--color-brass-600);
-  background: var(--color-white);
+  background: var(--page-surface);
   color: var(--color-brass-700);
   padding: 4px 8px;
   border-radius: var(--radius-full);
@@ -221,13 +221,13 @@
 }
 
 .dk-msg-bubble.user {
-  background: var(--color-navy-900);
+  background: #24231f;
   color: var(--color-white);
   border-bottom-right-radius: 3px;
 }
 
 .dk-msg-bubble.assistant {
-  background: var(--color-white);
+  background: var(--page-surface);
   color: var(--color-navy-900);
   border: 1px solid var(--color-border);
   border-bottom-left-radius: 3px;
@@ -280,7 +280,7 @@
 }
 
 .dk-bot-adv-init {
-  background: var(--color-navy-900);
+  background: #24231f;
   color: var(--color-brass-500);
   font-family: var(--font-sans);
   display: flex;
@@ -336,7 +336,7 @@
 .dk-bot-chip {
   padding: 4px 8px;
   border-radius: var(--radius-full);
-  background: var(--color-white);
+  background: var(--page-surface);
   border: 1px solid var(--color-border-strong);
   color: var(--color-navy-800);
   cursor: pointer;
@@ -344,7 +344,7 @@
 }
 
 .dk-bot-chip:hover {
-  background: var(--color-navy-900);
+  background: #24231f;
   color: var(--color-white);
   border-color: var(--color-navy-900);
 }
@@ -378,7 +378,7 @@
   display: flex;
   gap: 8px;
   padding: 8px 12px;
-  background: var(--color-white);
+  background: var(--page-surface);
   border-top: 1px solid var(--color-border);
 }
 
@@ -400,7 +400,7 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-sm);
-  background: var(--color-navy-900);
+  background: #24231f;
   color: var(--color-white);
   border: none;
   display: inline-flex;

@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
+import WelcomePopup from './components/WelcomePopup';
 import Footer from './components/Footer';
 import ConsultationModal from './components/ConsultationModal';
 import AdvocateModal from './components/AdvocateModal';
@@ -61,6 +62,7 @@ export default function App() {
   return <BrowserRouter>
       <ScrollToTop />
       <SiteLoader />
+      <WelcomePopup />
       <div style={{
       minHeight: '100vh',
       display: 'flex',
