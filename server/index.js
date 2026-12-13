@@ -4,11 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
+import dotenv from 'dotenv';
 import { readStore, writeStore } from './data/store.js';
 import { generateAssistantResponse } from './services/legalAssistantEngine.js';
-
 import { intakeRouter } from './routes/intake.js';
 import { flushEmailOutbox } from './services/emailNotifications.js';
+
+dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
@@ -40,7 +42,7 @@ app.post('/api/assistant/chat', async (req, res) => {
     const userMeta = req.body?.userMeta || null;
 
     if (!message) {
-      return res.status(400).json({
+      return res.status(500).json({
         success: false,
         message: 'Please enter a legal question or message.',
       });
@@ -89,7 +91,7 @@ app.post('/api/assistant/chat', async (req, res) => {
       success: false,
       message: 'Assistant is temporarily busy. Please call +91 70522 22205.',
     });
-  }
+  });
 });
 
 // Practice Areas
@@ -100,7 +102,6 @@ app.get('/api/practice-areas', (_req, res) => {
 
 // Advocates Directory with filtering & sorting
 app.get('/api/advocates', (req, res) => {
-  const store = readStore();
   const { city, practiceArea, court, language, search, sortBy } = req.query;
   let list = [...store.advocates];
 
@@ -132,8 +133,7 @@ app.get('/api/advocates', (req, res) => {
         a.designation.toLowerCase().includes(q) ||
         a.practiceAreas.some((p) => p.toLowerCase().includes(q)) ||
         (a.expertiseList || []).some((e) => e.toLowerCase().includes(q)) ||
-        a.courts.some((c) => c.toLowerCase().includes(q))
-    );
+        a.courts.some((c) => c.toLowerCase().includes(q));
   }
 
   if (sortBy === 'experience') {
@@ -149,8 +149,8 @@ app.get('/api/advocates', (req, res) => {
 
 // Fixed-Fee Packages
 app.get('/api/packages', (req, res) => {
-  const store = readStore();
   const { category } = req.query;
+  const store = readStore();
   const list =
     category && category !== 'All'
       ? store.packages.filter((p) => p.category === category)
@@ -160,7 +160,6 @@ app.get('/api/packages', (req, res) => {
 
 // Public Q&A Forum
 app.get('/api/questions', (req, res) => {
-  const store = readStore();
   const { category } = req.query;
   const list =
     category && category !== 'All'
@@ -174,6 +173,7 @@ app.post('/api/questions', (req, res) => {
   if (!String(payload.title || '').trim()) {
     return res.status(400).json({ success: false, message: 'Question text is required.' });
   }
+
   const store = readStore();
   const newQuestion = {
     _id: `q-${Date.now()}`,
@@ -185,7 +185,7 @@ app.post('/api/questions', (req, res) => {
     status: 'Pending Advocate Review',
     answeredBy: null,
     answer:
-      'Your query has been logged with the DK Associated Advocate Panel. Initial preliminary guidance will be posted shortly.',
+      'Your query has been logged with the DK Associated Advocate Panel. Initial preliminary guidance will be posted and emailed within 12 working hours.',
   };
   store.questions = [newQuestion, ...store.questions];
   writeStore(store);
@@ -194,8 +194,9 @@ app.post('/api/questions', (req, res) => {
 
 // Legal Guides
 app.get('/api/guides', (req, res) => {
+  const { search } = req.query;
   const store = readStore();
-  const q = String(req.query.search || '').trim().toLowerCase();
+  const q = search.trim().toLowerCase();
   const list = q
     ? store.guides.filter(
         (g) =>
@@ -231,6 +232,8 @@ app.get('/api/cases/:caseId', (req, res) => {
 
 // Safe global error handler
 app.use('/api', (_req, res) => res.status(404).json({ success: false, message: 'API endpoint not found.' }));
+
+// Static files
 const distribution = fileURLToPath(new URL('../dist/', import.meta.url));
 app.use(express.static(distribution));
 app.get('*', (_req, res) => {
@@ -239,13 +242,20 @@ app.get('*', (_req, res) => {
   res.sendFile(entry);
 });
 
+// Global error handler
 app.use((err, _req, res, _next) => {
   console.error('Unhandled API Error:', err);
-  res.status(err.status === 400 ? 400 : 500).json({ success: false, message: err.status === 400 ? 'Invalid request body.' : 'Unable to save your request. Please try again or call the chambers desk.' });
+  res.status(err.status === 400 ? 400 : 500).json({
+    success: false,
+    message: err.status === 400 ? 'Invalid request body.' : 'Unable to save your request. Please try again or call the chambers desk.',
+  });
 });
 
-const retryTimer = setInterval(() => { flushEmailOutbox().catch(() => console.error('Email queue temporarily unavailable.')); }, 60000);
+const retryTimer = setInterval(() => {
+  flushEmailOutbox().catch(() => console.error('Email queue temporarily unavailable.'));
+}, 60000);
 retryTimer.unref();
+
 flushEmailOutbox({ retryConfiguration: true }).catch(() => console.error('Email queue temporarily unavailable.'));
 
 app.listen(PORT, () => {
