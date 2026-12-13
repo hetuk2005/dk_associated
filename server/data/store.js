@@ -33,6 +33,7 @@ function getDefaultState() {
 export function readStore() {
   try {
     if (!fs.existsSync(DB_PATH)) {
+      fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
       const initial = getDefaultState();
       fs.writeFileSync(DB_PATH, JSON.stringify(initial, null, 2), 'utf8');
       return initial;

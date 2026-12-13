@@ -1,3 +1,5 @@
+import './config.js';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -82,7 +84,7 @@ app.post('/api/assistant/chat', async (req, res) => {
         suggestions: result.suggestions,
         engine: result.engine,
       },
-    };
+    });
   } catch (err) {
     console.error('Assistant chat error:', err);
     return res.status(500).json({
@@ -101,6 +103,7 @@ app.get('/api/practice-areas', (_req, res) => {
 // Advocates Directory with filtering & sorting
 app.get('/api/advocates', (req, res) => {
   const { city, practiceArea, court, language, search, sortBy } = req.query;
+  const store = readStore();
   let list = [...store.advocates];
 
   if (city && city !== 'All' && city !== 'Pan-India') {
@@ -160,6 +163,7 @@ app.get('/api/packages', (req, res) => {
 // Public Q&A Forum
 app.get('/api/questions', (req, res) => {
   const { category } = req.query;
+  const store = readStore();
   const list =
     category && category !== 'All'
       ? store.questions.filter((q) => q.category === category)
@@ -195,7 +199,7 @@ app.post('/api/questions', (req, res) => {
 app.get('/api/guides', (req, res) => {
   const { search } = req.query;
   const store = readStore();
-  const q = search.trim().toLowerCase();
+  const q = String(search || '').trim().toLowerCase();
   const list = q
     ? store.guides.filter(
         (g) =>
@@ -257,7 +261,7 @@ retryTimer.unref();
 
 flushEmailOutbox({ retryConfiguration: true }).catch(() => console.error('Email queue temporarily unavailable.'));
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`DK Associated Backend API running on http://localhost:${PORT}`);
   if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
     console.warn('Email is not configured: run npm run email:setup; enter the API key in server/.env; restart the server.');

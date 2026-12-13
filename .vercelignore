@@ -1,0 +1,7 @@
+# The Express API runs on the separate backend service.
+api/
+server/
+scripts/
+docs/
+.env
+.env.*
